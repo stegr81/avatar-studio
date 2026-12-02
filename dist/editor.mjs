@@ -6,17 +6,19 @@ const panels = document.querySelector("#panels");
 const portrait = document.querySelector("#portrait");
 const randomise = document.querySelector("#randomise");
 const reset = document.querySelector("#reset");
+const shapes = document.querySelector("#export-shape");
 const download = document.querySelector("#download");
 const status = document.querySelector("#status");
 const groups = sections.flatMap(section => section.groups);
 const exportSize = 1024;
 let avatar = { ...defaultAvatar };
+let exportShape = "square";
 
 function renderAvatar() {
-  portrait.innerHTML = portraitSvg(avatar);
+  portrait.innerHTML = portraitSvg(avatar, exportShape);
 }
 
-function renderGroup({ key, label, options, swatches }) {
+function renderChoices({ key, options, swatches, categories }) {
   const choices = Object.entries(options).map(([id, option]) => {
     const artwork = swatches
       ? `<span class="swatch" style="--swatch:${option.fill}" aria-hidden="true"></span>`
@@ -28,11 +30,24 @@ function renderGroup({ key, label, options, swatches }) {
       <input class="visually-hidden" type="radio" name="${key}" value="${id}">
       ${artwork}<span class="${textClass}">${option.label}</span>
     </label>`;
-  });
+  }).join("");
+
+  const className = swatches ? "swatches" : "options";
+  return `<div class="${className}${categories ? " background-options" : ""}">${choices}</div>`;
+}
+
+function renderGroup(group) {
+  const { key, label, swatches, categories } = group;
+  const choices = categories
+    ? categories.map(category => `<div class="background-category">
+        <h3>${category.label}</h3>
+        ${renderChoices({ ...group, options: category.options })}
+      </div>`).join("")
+    : renderChoices(group);
 
   return `<fieldset class="group">
-      <legend>${label}${swatches ? ` <span class="colour-name" data-colour-for="${key}"></span>` : ""}</legend>
-      <div class="${swatches ? "swatches" : "options"}">${choices.join("")}</div>
+      <legend${categories ? ' class="visually-hidden"' : ""}>${label}${swatches ? ` <span class="colour-name" data-colour-for="${key}"></span>` : ""}</legend>
+      ${choices}
     </fieldset>`;
 }
 
@@ -100,15 +115,24 @@ panels.addEventListener("change", ({ target }) => {
   renderAvatar();
 });
 
+shapes.addEventListener("change", ({ target }) => {
+  exportShape = target.value;
+  renderAvatar();
+});
+
 randomise.addEventListener("click", () => {
-  const selections = groups.map(({ key, options }) => {
+  const selections = groups.filter(({ key }) => key !== "background").map(({ key, options }) => {
     const ids = Object.keys(options);
     return [key, ids[Math.floor(Math.random() * ids.length)]];
   });
-  applyAvatar(Object.fromEntries(selections));
+  applyAvatar({ ...avatar, ...Object.fromEntries(selections) });
 });
 
-reset.addEventListener("click", () => applyAvatar({ ...defaultAvatar }));
+reset.addEventListener("click", () => {
+  exportShape = "square";
+  shapes.querySelector('input[value="square"]').checked = true;
+  applyAvatar({ ...defaultAvatar });
+});
 
 async function createPng(svg) {
   const artwork = svg.cloneNode(true);
@@ -165,4 +189,5 @@ selectTab(tabs.firstElementChild);
 applyAvatar(avatar);
 randomise.disabled = false;
 reset.disabled = false;
+shapes.disabled = false;
 download.disabled = false;

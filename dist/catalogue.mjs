@@ -1,3 +1,5 @@
+import { backgroundCategories, backgrounds } from "./backgrounds.mjs";
+
 // Option IDs describe traits so future style packs can redraw the same choices.
 export const faces = {
   oval: { label: "Oval", art: "M200 81C153 81 124 111 124 151v32c0 45 34 79 76 79s76-34 76-79v-32c0-40-29-70-76-70Z" },
@@ -130,6 +132,7 @@ export const defaultAvatar = Object.freeze({
   glasses: "round",
   outfit: "jacket",
   outfitColour: "teal",
+  background: "transparent",
 });
 
 export const sections = [
@@ -152,5 +155,9 @@ export const sections = [
   {
     key: "outfit", label: "Outfit", icon: "m7 4-5 3 2 5 3-1v9h10v-9l3 1 2-5-5-3a5 5 0 0 1-10 0Z",
     groups: [{ key: "outfit", label: "Clothing", options: outfits }, { key: "outfitColour", label: "Clothing colour", options: outfitColours, swatches: true }],
+  },
+  {
+    key: "background", label: "Background", icon: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm-2 12 6-6 5 5 2-2 5 5m-5-10h.01",
+    groups: [{ key: "background", label: "Background", options: backgrounds, categories: backgroundCategories }],
   },
 ];

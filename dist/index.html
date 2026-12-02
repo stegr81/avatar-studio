@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfaff">
-  <meta name="description" content="Create an illustrated avatar from mix-and-match shapes, colours and accessories, then download it as a transparent PNG.">
+  <meta name="description" content="Create an illustrated avatar with your choice of features and backgrounds, then download it as a square or circular PNG.">
   <title>Avatar Studio</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -34,25 +34,27 @@
         </div>
 
         <div class="stage">
-          <svg class="stage-decoration" viewBox="0 0 500 380" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-            <circle cx="250" cy="192" r="143" fill="#dcd1ff"/>
-            <circle cx="250" cy="192" r="157" stroke="#d9ccf8" stroke-dasharray="3 6"/>
-            <path d="M105 115c0 11-6 17-17 17 11 0 17 6 17 17 0-11 6-17 17-17-11 0-17-6-17-17Z" fill="#fff"/>
-            <path d="M402 85c0 7-4 11-11 11 7 0 11 4 11 11 0-7 4-11 11-11-7 0-11-4-11-11Z" fill="#9b76ec"/>
-            <path d="M402 251c0 10-5 15-15 15 10 0 15 5 15 15 0-10 5-15 15-15-10 0-15-5-15-15Z" fill="#fff"/>
-            <circle cx="75" cy="231" r="3" fill="#a482ef"/>
-            <circle cx="425" cy="187" r="3" fill="#a482ef"/>
-          </svg>
           <div class="portrait" id="portrait"></div>
         </div>
 
         <div class="export-row">
-          <p>Transparent PNG <span aria-hidden="true">·</span> 1024 × 1024</p>
+          <fieldset class="shape-picker" id="export-shape" disabled>
+            <legend class="visually-hidden">Export shape</legend>
+            <label class="shape-choice">
+              <input class="visually-hidden" type="radio" name="exportShape" value="square" checked>
+              <span class="shape-mark" aria-hidden="true"></span>Square
+            </label>
+            <label class="shape-choice">
+              <input class="visually-hidden" type="radio" name="exportShape" value="circle">
+              <span class="shape-mark round" aria-hidden="true"></span>Circle
+            </label>
+          </fieldset>
           <button class="button button-primary" id="download" type="button" disabled>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
             Download PNG
           </button>
         </div>
+        <p class="export-size">1024 × 1024 pixels</p>
         <p class="status" id="status" role="status" hidden></p>
       </section>
 

@@ -1,4 +1,5 @@
 import { eyes, faces, glasses, hair, hairColours, mouths, outfits, outfitColours, skins } from "./catalogue.mjs";
+import { backgroundArt, backgrounds } from "./backgrounds.mjs";
 
 const ink = "#2c2135";
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -30,13 +31,12 @@ function clothing(style, colour, skin) {
   </g>`);
 }
 
-export function portraitSvg(avatar) {
+function characterArt(avatar) {
   const skin = skins[avatar.skin];
   const hairColour = hairColours[avatar.hairColour].fill;
   const hairstyle = hair[avatar.hair];
 
-  return `<svg xmlns="${svgNamespace}" viewBox="0 0 400 400" role="img" aria-label="Your customised avatar">
-    ${hairLayer(hairstyle.back, hairColour)}
+  return `${hairLayer(hairstyle.back, hairColour)}
     ${clothing(outfits[avatar.outfit], outfitColours[avatar.outfitColour].fill, skin)}
     ${head(faces[avatar.face], skin)}
     <g fill="#e38082" opacity=".40"><ellipse cx="148" cy="201" rx="12" ry="6"/><ellipse cx="252" cy="201" rx="12" ry="6"/></g>
@@ -45,7 +45,23 @@ export function portraitSvg(avatar) {
       <path d="M199 178c-3 9-7 16-9 23-1 5 5 8 10 8 3 0 6-1 8-3" stroke="${skin.shade}"/>
       ${mouths[avatar.mouth].art}`, 2.9)}
     ${outline(glasses[avatar.glasses].art, 4.5)}
-    ${fringe(hairstyle, hairColour)}
+    ${fringe(hairstyle, hairColour)}`;
+}
+
+export function portraitSvg(avatar, shape) {
+  const circle = shape === "circle";
+  const background = backgroundArt(avatar.background, "avatar-preview");
+  const character = characterArt(avatar);
+  const composition = circle
+    ? `<defs><clipPath id="avatar-circle"><circle cx="200" cy="200" r="200"/></clipPath></defs>
+      <g clip-path="url(#avatar-circle)">
+        ${background}
+        <g transform="translate(200 200) scale(.87) translate(-200 -200)">${character}</g>
+      </g>`
+    : `${background}${character}`;
+
+  return `<svg xmlns="${svgNamespace}" viewBox="0 0 400 400" role="img" aria-label="${circle ? "Circle" : "Square"} avatar preview, ${backgrounds[avatar.background].label} background">
+    ${composition}
   </svg>`;
 }
 
@@ -82,7 +98,12 @@ export function thumbnailSvg(group, option) {
       viewBox = "51 253 298 127";
       art = clothing(outfits[option], outfitColours.teal.fill, skin);
       break;
+    case "background":
+      viewBox = "0 0 400 400";
+      art = backgroundArt(option, `thumb-${option}`);
+      break;
   }
 
-  return `<svg viewBox="${viewBox}" aria-hidden="true" focusable="false">${art}</svg>`;
+  const sizing = group === "background" ? ' preserveAspectRatio="xMidYMid slice"' : "";
+  return `<svg viewBox="${viewBox}"${sizing} aria-hidden="true" focusable="false">${art}</svg>`;
 }

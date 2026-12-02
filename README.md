@@ -1,6 +1,6 @@
 # Avatar Studio
 
-Build an illustrated avatar from an original set of mix-and-match parts, then download a transparent 1024 × 1024 PNG. The editor runs in the browser and all artwork is bundled locally.
+Build an illustrated avatar from an original set of mix-and-match parts. Choose a transparent, solid, patterned or illustrated background, then download a square or circular 1024 × 1024 PNG. Circular exports have transparent corners. The editor runs in the browser and all artwork is bundled locally.
 
 ## Run locally
 
@@ -19,7 +19,8 @@ Set your static host's publish directory to `dist`, or copy the contents of `dis
 ## How it fits together
 
 - `dist/catalogue.mjs` defines the part choices, artwork and palettes.
-- `dist/illustration.mjs` assembles the selected parts into the preview SVG and draws the thumbnails.
+- `dist/backgrounds.mjs` contains the background presets, illustrated scenes and landmarks.
+- `dist/illustration.mjs` assembles one SVG for both preview and export and draws the option thumbnails.
 - `dist/editor.mjs` holds the selections in memory, handles the controls and exports the portrait.
 
 An avatar is represented by part IDs and colour IDs. That gives a future style pack a common set of choices to redraw, and gives future on-device photo matching a set of choices to suggest. This version is a manual editor. It makes no external network requests and does not collect photos, analytics or user data.
