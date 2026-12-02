@@ -1,7 +1,7 @@
 import { backgroundCategories, backgrounds } from "./backgrounds.mjs";
 import { foregrounds, headwear, headwearColours, shirtGraphics } from "./accessories.mjs";
 import { periodHair, periodOutfits } from "./periods.mjs";
-import { animeFaces, animeHair, animeOutfits } from "./anime.mjs";
+import { animeFaces, animeHair, animeHairLabels, animeOutfitLabels, animeOutfits } from "./anime.mjs";
 
 // Option IDs describe traits so future style packs can redraw the same choices.
 export const sexes = {
@@ -110,7 +110,8 @@ const everydayHair = {
   bald: { label: "Bald" },
 };
 
-export const hair = { ...everydayHair, ...periodHair };
+const animeOnlyHair = Object.fromEntries(Object.entries(animeHairLabels).map(([id, label]) => [id, { ...animeHair[id], label }]));
+export const hair = { ...everydayHair, ...periodHair, ...animeOnlyHair };
 
 export function hairstylesFor(outfit) {
   return periodOutfits[outfit]?.hairstyles ?? Object.keys(everydayHair);
@@ -210,7 +211,9 @@ const everydayOutfits = {
 
 everydayOutfits.graphicTee = { ...everydayOutfits.tee, label: "Graphic T-shirt", graphic: true };
 everydayOutfits.graphicHoodie = { label: "Graphic hoodie", graphic: true, art: `${hoodieBody}<path d="M176 325v15m48-15v15"/>` };
-export const outfits = { ...everydayOutfits, ...periodOutfits };
+const animeOnlyOutfits = Object.fromEntries(Object.entries(animeOutfitLabels).map(([id, label]) => [id, { label, animeOnly: true }]));
+const clothingOptions = { ...everydayOutfits, ...animeOnlyOutfits };
+export const outfits = { ...clothingOptions, ...periodOutfits };
 
 export const stylePacks = {
   everyday: { label: "Everyday" },
@@ -284,7 +287,7 @@ export const sections = [
   {
     key: "outfit", label: "Outfit", icon: "m7 4-5 3 2 5 3-1v9h10v-9l3 1 2-5-5-3a5 5 0 0 1-10 0Z",
     groups: [
-      { key: "outfit", label: "Clothing", options: everydayOutfits },
+      { key: "outfit", label: "Clothing", options: clothingOptions },
       { key: "outfitColour", label: "Clothing colour", options: outfitColours, swatches: true },
       { key: "graphic", label: "Shirt graphic", options: shirtGraphics },
       { key: "foreground", label: "Foreground", options: foregrounds },

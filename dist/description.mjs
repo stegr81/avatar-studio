@@ -35,6 +35,7 @@ addOptions("hair", {
   sidePart: ["side parted hair", "side parted"], shortCoils: ["coily hair", "coils"],
   waves: ["long hair", "long wavy hair", "wavy hair", "waves"], bald: ["shaved head"],
   tudorBraids: ["braided crown hair"], renaissanceRinglets: ["ringlets"], modMop: ["mop top"], decoWaves: ["finger waves"],
+  animeSpikes: ["spiky hair", "jagged spiky hair"], animePonytail: ["ponytail"], animeFringe: ["split bangs"],
 });
 addOptions("eyes", { bright: ["sparkly"], happy: ["smiling"], calm: ["relaxed"], wide: ["wide open"] }, label => [`${label} eyes`, `eyes ${label}`]);
 addOptions("glasses", { round: ["circular"], square: ["rectangular"] }, label => [`${label} glasses`, `${label} spectacles`, `${label} frames`]);
@@ -55,6 +56,9 @@ addOptions("mouth", {
 addOptions("outfit", {
   jacket: ["blazer"], tee: ["tee", "tee shirt", "tshirt"], hoodie: ["hooded sweatshirt", "hooded jumper"], collared: ["button up shirt", "button down shirt", "shirt"],
   graphicTee: ["graphic tee", "printed shirt"], graphicHoodie: ["printed hoodie"],
+  sailorUniform: ["sailor collar", "sailor outfit"], academyUniform: ["academy blazer", "school uniform"],
+  adventureCloak: ["adventure cloak"], mageRobes: ["mage robe", "wizard robe", "wizard robes"],
+  techwear: ["techwear", "cyberpunk jacket"], martialArtsGi: ["karate gi", "training gi"],
 }, label => [label, `${label} outfit`, `${label} costume`]);
 addOptions("costume", { mod: ["1960s", "60s", "sixties", "mod"], deco: ["art deco", "1920s"] }, label => [label, `${label} outfit`, `${label} costume`]);
 addOptions("graphic", { hola: ["hola graphic"], hello: ["hello graphic"], orbit: ["planet badge"] });
@@ -212,11 +216,17 @@ export function matchDescription(description, currentAvatar) {
     selected.style = "period";
   }
 
+  const anime = availableParts({ ...currentAvatar, style: "anime" });
+  const everyday = availableParts({ ...currentAvatar, style: "everyday" });
+  if (!selected.style && (outfits[selected.outfit]?.animeOnly || (anime.hair.includes(selected.hair) && !everyday.hair.includes(selected.hair)))) {
+    selected.style = "anime";
+  }
   const next = { ...currentAvatar, ...selected };
   const available = availableParts(next);
   if (selected.hair && !available.hair.includes(selected.hair)) {
     const costume = Object.values(catalogues.costume).find(item => item.hairstyles.includes(selected.hair));
-    notes.push(`${catalogues.hair[selected.hair].label} is available with ${costume?.label ?? "the Everyday style"}.`);
+    const style = anime.hair.includes(selected.hair) && !everyday.hair.includes(selected.hair) ? "the Anime style" : "the Everyday style";
+    notes.push(`${catalogues.hair[selected.hair].label} is available with ${costume?.label ?? style}.`);
     delete selected.hair;
   }
   if (selected.face && !available.face.includes(selected.face)) {

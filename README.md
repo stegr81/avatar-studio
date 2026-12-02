@@ -8,7 +8,7 @@ Open **Describe your avatar** to apply catalogue choices from a short descriptio
 
 Find hats under **Hair → Headwear** and props under **Outfit → Foreground**. Headwear adapts to the selected face shape and shares eight colour options. The torso reaches the bottom of the square frame. Circular exports crop the same composition.
 
-Choose **Everyday**, **Period costumes**, or **Anime** under **Style**. Each period costume has matching hairstyles. Anime has its own face, eye, expression, hair and clothing artwork. Graphic T-shirts and hoodies in Everyday have a separate **Shirt graphic** picker. Find **Christmas village** under **Background**.
+Choose **Everyday**, **Period costumes**, or **Anime** under **Style**. Each period costume has matching hairstyles. Anime uses angular faces, layered cel-shaded hair and its own clothing options, including academy uniforms, fantasy robes, techwear and a martial arts gi. Graphic T-shirts and hoodies in Everyday have a separate **Shirt graphic** picker. Find **Christmas village** under **Background**.
 
 **Share link** copies a URL that opens the same editable avatar and export shape. It stores catalogue choices in the URL fragment. The typed description is excluded.
 
