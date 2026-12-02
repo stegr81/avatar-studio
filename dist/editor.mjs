@@ -1,0 +1,168 @@
+import { defaultAvatar, sections } from "./catalogue.mjs";
+import { portraitSvg, thumbnailSvg } from "./illustration.mjs";
+
+const tabs = document.querySelector("#tabs");
+const panels = document.querySelector("#panels");
+const portrait = document.querySelector("#portrait");
+const randomise = document.querySelector("#randomise");
+const reset = document.querySelector("#reset");
+const download = document.querySelector("#download");
+const status = document.querySelector("#status");
+const groups = sections.flatMap(section => section.groups);
+const exportSize = 1024;
+let avatar = { ...defaultAvatar };
+
+function renderAvatar() {
+  portrait.innerHTML = portraitSvg(avatar);
+}
+
+function renderGroup({ key, label, options, swatches }) {
+  const choices = Object.entries(options).map(([id, option]) => {
+    const artwork = swatches
+      ? `<span class="swatch" style="--swatch:${option.fill}" aria-hidden="true"></span>`
+      : `<span class="option-art">${thumbnailSvg(key, id)}</span>`;
+    const textClass = swatches ? "visually-hidden" : "option-name";
+    const title = swatches ? ` title="${option.label}"` : "";
+
+    return `<label class="choice${swatches ? " colour-choice" : ""}"${title}>
+      <input class="visually-hidden" type="radio" name="${key}" value="${id}">
+      ${artwork}<span class="${textClass}">${option.label}</span>
+    </label>`;
+  });
+
+  return `<fieldset class="group">
+      <legend>${label}${swatches ? ` <span class="colour-name" data-colour-for="${key}"></span>` : ""}</legend>
+      <div class="${swatches ? "swatches" : "options"}">${choices.join("")}</div>
+    </fieldset>`;
+}
+
+function renderEditor() {
+  tabs.innerHTML = sections.map(({ key, label, icon }) => `<button type="button" class="tab" id="tab-${key}" role="tab" aria-controls="panel-${key}" aria-selected="false" tabindex="-1">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="${icon}"/></svg><span>${label}</span>
+  </button>`).join("");
+  panels.innerHTML = sections.map(({ key, groups }) => `<div class="panel" id="panel-${key}" role="tabpanel" aria-labelledby="tab-${key}" hidden>
+    ${groups.map(renderGroup).join("")}
+  </div>`).join("");
+}
+
+function selectTab(selected) {
+  for (const tab of tabs.children) {
+    const active = tab === selected;
+    tab.setAttribute("aria-selected", active);
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+  }
+}
+
+function updateColourName({ key, options, swatches }) {
+  if (swatches) {
+    panels.querySelector(`[data-colour-for="${key}"]`).textContent = options[avatar[key]].label;
+  }
+}
+
+function applyAvatar(nextAvatar) {
+  avatar = nextAvatar;
+  for (const group of groups) {
+    panels.querySelector(`input[name="${group.key}"][value="${avatar[group.key]}"]`).checked = true;
+    updateColourName(group);
+  }
+  renderAvatar();
+}
+
+tabs.addEventListener("click", event => {
+  const tab = event.target.closest('[role="tab"]');
+  if (tab) selectTab(tab);
+});
+
+tabs.addEventListener("keydown", event => {
+  const tabList = [...tabs.children];
+  const currentIndex = tabList.indexOf(event.target);
+  const lastIndex = tabList.length - 1;
+  let nextIndex;
+
+  switch (event.key) {
+    case "ArrowLeft": nextIndex = currentIndex === 0 ? lastIndex : currentIndex - 1; break;
+    case "ArrowRight": nextIndex = currentIndex === lastIndex ? 0 : currentIndex + 1; break;
+    case "Home": nextIndex = 0; break;
+    case "End": nextIndex = lastIndex; break;
+    default: return;
+  }
+
+  event.preventDefault();
+  selectTab(tabList[nextIndex]);
+  tabList[nextIndex].focus();
+});
+
+panels.addEventListener("change", ({ target }) => {
+  if (!target.matches('input[type="radio"]')) return;
+  avatar[target.name] = target.value;
+  updateColourName(groups.find(group => group.key === target.name));
+  renderAvatar();
+});
+
+randomise.addEventListener("click", () => {
+  const selections = groups.map(({ key, options }) => {
+    const ids = Object.keys(options);
+    return [key, ids[Math.floor(Math.random() * ids.length)]];
+  });
+  applyAvatar(Object.fromEntries(selections));
+});
+
+reset.addEventListener("click", () => applyAvatar({ ...defaultAvatar }));
+
+async function createPng(svg) {
+  const artwork = svg.cloneNode(true);
+  artwork.setAttribute("width", exportSize);
+  artwork.setAttribute("height", exportSize);
+  const source = new XMLSerializer().serializeToString(artwork);
+  const imageUrl = URL.createObjectURL(new Blob([source], { type: "image/svg+xml;charset=utf-8" }));
+
+  try {
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = imageUrl;
+    });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = exportSize;
+    canvas.height = exportSize;
+    canvas.getContext("2d").drawImage(image, 0, 0);
+    const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!png) throw new Error("PNG encoding failed");
+    return png;
+  } finally {
+    URL.revokeObjectURL(imageUrl);
+  }
+}
+
+download.addEventListener("click", async () => {
+  download.disabled = true;
+  status.hidden = true;
+
+  try {
+    const png = await createPng(portrait.firstElementChild);
+    const url = URL.createObjectURL(png);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "avatar.png";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    // Allow time for the browser's download handling to read the URL.
+    window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  } catch {
+    status.textContent = "The PNG could not be created. Try downloading it again.";
+    status.hidden = false;
+  } finally {
+    download.disabled = false;
+  }
+});
+
+renderEditor();
+selectTab(tabs.firstElementChild);
+applyAvatar(avatar);
+randomise.disabled = false;
+reset.disabled = false;
+download.disabled = false;

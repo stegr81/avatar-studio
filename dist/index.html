@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaff">
+  <meta name="description" content="Create an illustrated avatar from mix-and-match shapes, colours and accessories, then download it as a transparent PNG.">
+  <title>Avatar Studio</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./editor.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><img src="./mark.svg" width="34" height="34" alt="">Avatar Studio</div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="intro">
+      <h1>Create your avatar</h1>
+      <p>Mix and match features, colours and accessories.</p>
+    </div>
+
+    <div class="studio">
+      <section class="card preview-card" aria-labelledby="preview-title">
+        <div class="card-heading">
+          <h2 id="preview-title">Preview</h2>
+          <button class="button button-secondary" id="randomise" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h2.2c1.3 0 2.3.5 3.1 1.6l5.4 8c.8 1.1 1.8 1.6 3.1 1.6H21m-3-3 3 3-3 3M4 18h2.2c1.3 0 2.3-.5 3.1-1.6m5.5-8.8c.8-1.1 1.8-1.6 3.1-1.6H21m-3-3 3 3-3 3"/></svg>
+            Randomise
+          </button>
+        </div>
+
+        <div class="stage">
+          <svg class="stage-decoration" viewBox="0 0 500 380" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+            <circle cx="250" cy="192" r="143" fill="#dcd1ff"/>
+            <circle cx="250" cy="192" r="157" stroke="#d9ccf8" stroke-dasharray="3 6"/>
+            <path d="M105 115c0 11-6 17-17 17 11 0 17 6 17 17 0-11 6-17 17-17-11 0-17-6-17-17Z" fill="#fff"/>
+            <path d="M402 85c0 7-4 11-11 11 7 0 11 4 11 11 0-7 4-11 11-11-7 0-11-4-11-11Z" fill="#9b76ec"/>
+            <path d="M402 251c0 10-5 15-15 15 10 0 15 5 15 15 0-10 5-15 15-15-10 0-15-5-15-15Z" fill="#fff"/>
+            <circle cx="75" cy="231" r="3" fill="#a482ef"/>
+            <circle cx="425" cy="187" r="3" fill="#a482ef"/>
+          </svg>
+          <div class="portrait" id="portrait"></div>
+        </div>
+
+        <div class="export-row">
+          <p>Transparent PNG <span aria-hidden="true">·</span> 1024 × 1024</p>
+          <button class="button button-primary" id="download" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            Download PNG
+          </button>
+        </div>
+        <p class="status" id="status" role="status" hidden></p>
+      </section>
+
+      <section class="card editor-card" aria-labelledby="editor-title">
+        <div class="card-heading">
+          <h2 id="editor-title">Customise</h2>
+          <button class="button button-quiet" id="reset" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.4 7.2M3 5v6h6"/></svg>
+            Reset
+          </button>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Avatar features"></div>
+        <div id="panels"></div>
+        <noscript><p>Enable JavaScript to customise and download your avatar.</p></noscript>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

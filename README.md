@@ -1,0 +1,25 @@
+# Avatar Studio
+
+Build an illustrated avatar from an original set of mix-and-match parts, then download a transparent 1024 × 1024 PNG. The editor runs in the browser and all artwork is bundled locally.
+
+## Run locally
+
+From the repository root, run:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open `http://127.0.0.1:8000`. Use an HTTP server to load the JavaScript modules.
+
+## Host
+
+Set your static host's publish directory to `dist`, or copy the contents of `dist` to the site's document root. There is no build step or runtime dependency. Serve `.mjs` files with a JavaScript MIME type such as `text/javascript`. The relative asset URLs also work under a subpath.
+
+## How it fits together
+
+- `dist/catalogue.mjs` defines the part choices, artwork and palettes.
+- `dist/illustration.mjs` assembles the selected parts into the preview SVG and draws the thumbnails.
+- `dist/editor.mjs` holds the selections in memory, handles the controls and exports the portrait.
+
+An avatar is represented by part IDs and colour IDs. That gives a future style pack a common set of choices to redraw, and gives future on-device photo matching a set of choices to suggest. This version is a manual editor. It makes no external network requests and does not collect photos, analytics or user data.

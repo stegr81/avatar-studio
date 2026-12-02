@@ -1,0 +1,88 @@
+import { eyes, faces, glasses, hair, hairColours, mouths, outfits, outfitColours, skins } from "./catalogue.mjs";
+
+const ink = "#2c2135";
+const svgNamespace = "http://www.w3.org/2000/svg";
+
+function outline(art, width = 3.8) {
+  return `<g color="${ink}" fill="none" stroke="${ink}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${art}</g>`;
+}
+
+function head(shape, skin) {
+  return outline(`<path d="M127 168c-10-9-25-3-25 9 0 13 12 22 26 23m145-32c10-9 25-3 25 9 0 13-12 22-26 23" fill="${skin.fill}"/>
+    <path d="M109 179c4-4 10-1 13 4m169-4c-4-4-10-1-13 4" stroke="${skin.shade}" stroke-width="2.5"/>
+    <path d="${shape.art}" fill="${skin.fill}"/>`);
+}
+
+function hairLayer(path, colour) {
+  return path ? outline(`<path d="${path}" fill="${colour}"/>`) : "";
+}
+
+function fringe(style, colour) {
+  return `${hairLayer(style.front, colour)}<path d="${style.detail}" fill="none" stroke="#fff" stroke-opacity=".23" stroke-width="2.6" stroke-linecap="round"/>`;
+}
+
+function clothing(style, colour, skin) {
+  return outline(`<g style="--fabric:${colour}">
+    <path fill="${skin.fill}" d="M170 239h60v33c0 9 6 13 13 17-8 13-23 22-43 22s-35-9-43-22c7-4 13-8 13-17Z"/>
+    <path fill="${skin.shade}" stroke="none" d="M172 240h56v24c-10 8-23 13-36 13-7 0-13-1-21-3l1-7Z"/>
+    <path fill="${colour}" d="M161 272c8 13 21 23 39 23s31-10 39-23l46 15c26 9 44 31 50 59l3 16c1 5-3 9-8 9H70c-5 0-9-4-8-9l3-16c6-28 24-50 50-59Z"/>
+    ${style.art}
+  </g>`);
+}
+
+export function portraitSvg(avatar) {
+  const skin = skins[avatar.skin];
+  const hairColour = hairColours[avatar.hairColour].fill;
+  const hairstyle = hair[avatar.hair];
+
+  return `<svg xmlns="${svgNamespace}" viewBox="0 0 400 400" role="img" aria-label="Your customised avatar">
+    ${hairLayer(hairstyle.back, hairColour)}
+    ${clothing(outfits[avatar.outfit], outfitColours[avatar.outfitColour].fill, skin)}
+    ${head(faces[avatar.face], skin)}
+    <g fill="#e38082" opacity=".40"><ellipse cx="148" cy="201" rx="12" ry="6"/><ellipse cx="252" cy="201" rx="12" ry="6"/></g>
+    ${outline(`<path stroke="${hairColour}" stroke-width="4.6" d="M146 150c10-7 24-7 32-3m44 0c8-4 22-4 32 3"/>
+      ${eyes[avatar.eyes].art}
+      <path d="M199 178c-3 9-7 16-9 23-1 5 5 8 10 8 3 0 6-1 8-3" stroke="${skin.shade}"/>
+      ${mouths[avatar.mouth].art}`, 2.9)}
+    ${outline(glasses[avatar.glasses].art, 4.5)}
+    ${fringe(hairstyle, hairColour)}
+  </svg>`;
+}
+
+export function thumbnailSvg(group, option) {
+  const skin = skins.honey;
+  const hairColour = hairColours.plum.fill;
+  let viewBox;
+  let art;
+
+  switch (group) {
+    case "face":
+      viewBox = "86 65 228 216";
+      art = `${head(faces[option], skin)}<g fill="${ink}"><circle cx="169" cy="169" r="5"/><circle cx="231" cy="169" r="5"/></g>${outline(mouths.smile.art)}`;
+      break;
+    case "hair":
+      viewBox = "76 0 248 270";
+      art = `${hairLayer(hair[option].back, hairColour)}${head(faces.oval, skin)}${fringe(hair[option], hairColour)}`;
+      break;
+    case "eyes":
+      viewBox = "130 143 140 56";
+      art = outline(eyes[option].art);
+      break;
+    case "mouth":
+      viewBox = "161 202 78 55";
+      art = outline(mouths[option].art, 2.9);
+      break;
+    case "glasses":
+      viewBox = "112 141 176 64";
+      art = option === "none"
+        ? outline('<circle cx="200" cy="173" r="18"/><path d="m187 160 26 26"/>', 4.5)
+        : outline(glasses[option].art, 4.5);
+      break;
+    case "outfit":
+      viewBox = "51 253 298 127";
+      art = clothing(outfits[option], outfitColours.teal.fill, skin);
+      break;
+  }
+
+  return `<svg viewBox="${viewBox}" aria-hidden="true" focusable="false">${art}</svg>`;
+}
