@@ -2,6 +2,7 @@ import { backgroundCategories, backgrounds } from "./backgrounds.mjs";
 import { foregrounds, headwear, headwearColours, shirtGraphics } from "./accessories.mjs";
 import { periodHair, periodOutfits } from "./periods.mjs";
 import { animeFaces, animeHair, animeHairLabels, animeOutfitLabels, animeOutfits } from "./anime.mjs";
+import { ageRange } from "./age.mjs";
 
 // Option IDs describe traits so future style packs can redraw the same choices.
 export const sexes = {
@@ -230,6 +231,7 @@ export function availableParts(avatar) {
 }
 
 export const defaultAvatar = Object.freeze({
+  age: ageRange.neutral,
   style: "everyday",
   costume: "tudor",
   sex: "female",

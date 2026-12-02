@@ -2,6 +2,7 @@ import { availableParts, choiceGroups, defaultAvatar, outfits, sections } from "
 import { matchDescription } from "./description.mjs";
 import { portraitSvg, thumbnailSvg } from "./illustration.mjs";
 import { readShare, shareUrl } from "./share.mjs";
+import { ageRange } from "./age.mjs";
 
 const tabs = document.querySelector("#tabs");
 const panels = document.querySelector("#panels");
@@ -35,6 +36,9 @@ function renderCompactPortrait() {
 }
 
 function renderAvatar() {
+  document.querySelector("#apparent-age").value = avatar.age;
+  document.querySelector("#age-value").value = avatar.age;
+  document.querySelector("#reset-age").disabled = avatar.age === ageRange.neutral;
   portrait.innerHTML = portraitSvg(avatar, exportShape);
   renderCompactPortrait();
   shareStatus.textContent = "";
@@ -82,8 +86,20 @@ function renderEditor() {
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="${icon}"/></svg><span>${label}</span>
   </button>`).join("");
   panels.innerHTML = sections.map(({ key, groups }) => `<div class="panel" id="panel-${key}" role="tabpanel" aria-labelledby="tab-${key}" hidden>
-    ${groups.map(renderGroup).join("")}
+    ${groups.map(group => renderGroup(group) + (group.key === "face" ? renderAgeControl() : "")).join("")}
   </div>`).join("");
+}
+
+function renderAgeControl() {
+  return `<div class="age-control">
+    <div class="age-heading">
+      <label for="apparent-age">Apparent age</label>
+      <output id="age-value" for="apparent-age">${ageRange.neutral}</output>
+      <button class="button button-quiet" id="reset-age" type="button" disabled>Reset age</button>
+    </div>
+    <input id="apparent-age" type="range" min="${ageRange.min}" max="${ageRange.max}" step="1" value="${ageRange.neutral}">
+    <div class="age-endpoints" aria-hidden="true"><span>${ageRange.min}</span><span>${ageRange.max}</span></div>
+  </div>`;
 }
 
 function selectTab(selected) {
@@ -339,6 +355,16 @@ download.addEventListener("click", async () => {
 });
 
 renderEditor();
+const ageSlider = document.querySelector("#apparent-age");
+ageSlider.addEventListener("input", () => {
+  avatar.age = ageSlider.valueAsNumber;
+  renderAvatar();
+});
+document.querySelector("#reset-age").addEventListener("click", () => {
+  avatar.age = ageRange.neutral;
+  renderAvatar();
+  ageSlider.focus();
+});
 selectTab(tabs.firstElementChild);
 applyAvatar(avatar);
 openSharedAvatar();

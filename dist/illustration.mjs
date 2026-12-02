@@ -2,6 +2,7 @@ import { defaultAvatar, eyes, faces, facialHair, glasses, hair, hairColours, mou
 import { backgroundArt, backgrounds } from "./backgrounds.mjs";
 import { foregrounds, headwear, headwearColours, shirtGraphics } from "./accessories.mjs";
 import { animeEyes, animeFaces, animeHair, animeMouths, animeOutfits } from "./anime.mjs";
+import { applyFaceTransform, faceAge } from "./age.mjs";
 
 const ink = "#2c2135";
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -43,7 +44,7 @@ function hairLayer(path, colour, anime = false) {
   return path ? outline(`<path d="${path}" fill="${colour}"/>`, anime ? 3.2 : 1.6) : "";
 }
 
-function fringe(style, colour, scalp, id, anime = false) {
+function fringe(style, colour, scalp, id, anime = false, scalpTransform) {
   if (style === hair.buzz) {
     return `<defs>
       <clipPath id="hairline-${id}"><path d="M0 0h400v163H277l-8-10-5-20c-16-12-38-17-64-17s-48 5-64 17l-5 20-8 10H0Z"/></clipPath>
@@ -52,7 +53,7 @@ function fringe(style, colour, scalp, id, anime = false) {
       </pattern>
     </defs><g clip-path="url(#hairline-${id})">
       <g transform="translate(200 152) scale(1.032) translate(-200 -152)">
-        <path d="${scalp}" fill="${colour}"/><path d="${scalp}" fill="url(#stipple-${id})"/>
+        ${applyFaceTransform(`<path d="${scalp}" fill="${colour}"/><path d="${scalp}" fill="url(#stipple-${id})"/>`, scalpTransform)}
       </g>
     </g>`;
   }
@@ -96,6 +97,7 @@ function clothing(style, colour, skin, graphic) {
 function characterArt(avatar, id) {
   const anime = avatar.style === "anime";
   const skin = skins[avatar.skin];
+  const age = faceAge(avatar.age, skin, anime);
   const hairColour = hairColours[avatar.hairColour].fill;
   const hairstyle = (anime ? animeHair : hair)[avatar.hair];
   const scalp = facePath(avatar.face, avatar.sex, anime);
@@ -137,16 +139,16 @@ function characterArt(avatar, id) {
 
   return `${hatClip}${showHair(hairLayer(hairstyle.back, hairColour, anime))}
     ${torso}
-    ${head(scalp, skin, anime)}
-    ${celShading}
+    ${applyFaceTransform(head(scalp, skin, anime) + celShading, age.outline)}
     ${features.cheeks}
-    ${male && facialHairStyle?.art ? beard(facialHairStyle, hairColour) : ""}
-    ${outline(`<g stroke="${hairColour}">${features.brows}</g>
-      ${anime ? animeEyes[avatar.eyes] : eyes[avatar.eyes].art}
-      <g stroke="${skin.shade}">${features.nose}</g>
-      ${anime ? animeMouths[avatar.mouth] : mouths[avatar.mouth].art}`, anime ? 2.4 : 2.9)}
+    ${age.details}
+    ${male && facialHairStyle?.art ? applyFaceTransform(beard(facialHairStyle, hairColour), age.outline) : ""}
+    ${outline(applyFaceTransform(`<g stroke="${hairColour}">${features.brows}</g>`, age.brows)
+      + applyFaceTransform(anime ? animeEyes[avatar.eyes] : eyes[avatar.eyes].art, age.eyes)
+      + applyFaceTransform(`<g stroke="${skin.shade}">${features.nose}</g>`, age.nose)
+      + applyFaceTransform(anime ? animeMouths[avatar.mouth] : mouths[avatar.mouth].art, age.mouth), anime ? 2.4 : 2.9)}
     ${outline(glasses[avatar.glasses].art, 4)}
-    ${showHair(fringe(hairstyle, hairColour, scalp, id, anime))}
+    ${showHair(fringe(hairstyle, hairColour, scalp, id, anime, age.outline))}
     <g stroke-linecap="round" stroke-linejoin="round">${fittedHat}${foregrounds[avatar.foreground]?.art || ""}</g>`;
 }
 

@@ -4,6 +4,8 @@ Build an illustrated avatar from an original set of mix-and-match parts. Both Fe
 
 Choose from six face shapes. On narrow screens, a compact live preview stays in view as you edit below the main preview.
 
+Use **Face → Apparent age** to adjust the portrait from 13 to 60. **Reset age** returns to 30 and preserves the other selections. Age is included in PNG exports and share links.
+
 Open **Describe your avatar** to apply catalogue choices from a short description. Try `short copper hair, round glasses, a navy pom-pom hat and a city skyline`. Options you omit stay as selected. Matching runs in the browser and the description is never uploaded.
 
 Find hats under **Hair → Headwear** and props under **Outfit → Foreground**. Headwear adapts to the selected face shape and shares eight colour options. The torso reaches the bottom of the square frame. Circular exports crop the same composition.

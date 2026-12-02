@@ -315,6 +315,14 @@ button:focus-visible,
 .panel { padding-block-start: 1.35rem; }
 .group { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .group + .group { margin-block-start: 1.4rem; }
+.group + .age-control, .age-control + .group { margin-block-start: 1.25rem; }
+.age-heading { display: flex; align-items: center; gap: .55rem; }
+.age-heading label { font-size: .95rem; font-weight: 750; }
+.age-heading output { min-width: 2rem; padding: .15rem .4rem; border-radius: .45rem; background: #f2ebfc; color: var(--accent-dark); text-align: center; font-size: .875rem; font-weight: 700; }
+.age-heading .button { min-height: 2rem; margin-inline-start: auto; padding: .2rem .35rem; }
+.age-control input { width: 100%; min-height: 2rem; margin: .2rem 0 0; accent-color: var(--accent); cursor: pointer; }
+.age-control input:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+.age-endpoints { display: flex; justify-content: space-between; color: var(--text-muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
 .group legend { margin-block-end: .65rem; padding: 0; font-size: .95rem; font-weight: 750; }
 .colour-name { padding-inline-start: .35rem; font-size: .875rem; font-weight: 500; color: var(--text-muted); }
 
