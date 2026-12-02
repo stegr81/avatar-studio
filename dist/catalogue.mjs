@@ -1,5 +1,5 @@
 import { backgroundCategories, backgrounds } from "./backgrounds.mjs";
-import { foregrounds, headwear } from "./accessories.mjs";
+import { foregrounds, headwear, headwearColours } from "./accessories.mjs";
 
 // Option IDs describe traits so future style packs can redraw the same choices.
 export const sexes = {
@@ -10,31 +10,37 @@ export const sexes = {
 export const faces = {
   oval: {
     label: "Oval",
+    hatFit: { female: { crown: 81, halfWidth: 74.5 }, male: { crown: 74, halfWidth: 79.5 } },
     art: "M200 81c-49 0-77 29-77 73v24c0 47 32 83 77 83s77-36 77-83v-24c0-44-28-73-77-73Z",
     maleArt: "M200 74c-50 0-81 30-81 77v30c0 26 9 49 25 64 14 14 32 22 56 22s42-8 56-22c16-15 25-38 25-64v-30c0-47-31-77-81-77Z",
   },
   round: {
     label: "Round",
+    hatFit: { female: { crown: 88, halfWidth: 80 }, male: { crown: 79, halfWidth: 83 } },
     art: "M200 88c-51 0-88 31-88 85 0 53 37 79 88 79s88-26 88-79c0-54-37-85-88-85Z",
     maleArt: "M200 79c-55 0-88 35-88 87v16c0 50 37 77 88 77s88-27 88-77v-16c0-52-33-87-88-87Z",
   },
   square: {
     label: "Square",
+    hatFit: { female: { crown: 82, halfWidth: 76 }, male: { crown: 78, halfWidth: 80.5 } },
     art: "M200 82c-48 0-78 25-78 70v47c0 37 22 61 59 63h38c37-2 59-26 59-63v-47c0-45-30-70-78-70Z",
     maleArt: "M200 78c-51 0-82 26-82 73v48c0 21 7 37 21 50 13 12 28 19 50 20h22c22-1 37-8 50-20 14-13 21-29 21-50v-48c0-47-31-73-82-73Z",
   },
   heart: {
     label: "Heart",
+    hatFit: { female: { crown: 79, halfWidth: 82 }, male: { crown: 74, halfWidth: 85 } },
     art: "M200 79c-52 0-85 30-85 78 0 36 15 58 42 79 17 13 28 27 43 27s26-14 43-27c27-21 42-43 42-79 0-48-33-78-85-78Z",
     maleArt: "M200 74c-53 0-87 32-87 78 0 42 16 64 42 84 17 13 27 32 45 32s28-19 45-32c26-20 42-42 42-84 0-46-34-78-87-78Z",
   },
   long: {
     label: "Long",
+    hatFit: { female: { crown: 73, halfWidth: 69 }, male: { crown: 66, halfWidth: 71 } },
     art: "M200 73c-45 0-71 34-72 87l-1 31c0 28 10 51 37 76 11 10 24 15 36 15s25-5 36-15c27-25 37-48 37-76l-1-31c-1-53-27-87-72-87Z",
     maleArt: "M200 66c-46 0-73 36-73 89v50c0 30 12 50 33 65 12 8 24 13 40 13s28-5 40-13c21-15 33-35 33-65v-50c0-53-27-89-73-89Z",
   },
   diamond: {
     label: "Diamond",
+    hatFit: { female: { crown: 76, halfWidth: 72.5 }, male: { crown: 73, halfWidth: 75.5 } },
     art: "M200 76c-43 0-68 29-75 69-4 22-15 30-15 43 0 23 28 38 51 56 15 12 26 27 39 27s24-15 39-27c23-18 51-33 51-56 0-13-11-21-15-43-7-40-32-69-75-69Z",
     maleArt: "M200 73c-46 0-71 28-77 67-4 23-15 35-15 48 0 25 28 41 50 59 15 12 27 28 42 28s27-16 42-28c22-18 50-34 50-59 0-13-11-25-15-48-6-39-31-67-77-67Z",
   },
@@ -200,6 +206,7 @@ export const defaultAvatar = Object.freeze({
   hairColour: "plum",
   facialHair: "none",
   headwear: "none",
+  headwearColour: "navy",
   eyes: "bright",
   mouth: "grin",
   glasses: "round",
@@ -225,6 +232,7 @@ export const sections = [
       { key: "hairColour", label: "Hair colour", options: hairColours, swatches: true },
       { key: "facialHair", label: "Facial hair", options: facialHair },
       { key: "headwear", label: "Headwear", options: headwear },
+      { key: "headwearColour", label: "Headwear colour", options: headwearColours, swatches: true },
     ],
   },
   {

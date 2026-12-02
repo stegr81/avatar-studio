@@ -33,7 +33,7 @@ function renderChoices({ key, options, swatches, categories, textOnly }) {
     const inputId = `choice-${key}-${id}`;
     const artwork = textOnly ? "" : swatches
       ? `<span class="swatch" style="--swatch:${option.fill}" aria-hidden="true"></span>`
-      : `<span class="option-art">${thumbnailSvg(key, id, avatar.sex)}</span>`;
+      : `<span class="option-art">${thumbnailSvg(key, id, avatar)}</span>`;
     const textClass = swatches ? "visually-hidden" : "option-name";
     const title = swatches ? ` title="${option.label}"` : "";
 
@@ -86,12 +86,21 @@ function updateColourName({ key, options, swatches }) {
   }
 }
 
+function refreshThumbnails(group) {
+  for (const choice of panels.querySelectorAll(`#group-${group} .choice`)) {
+    const id = choice.querySelector("input").value;
+    choice.querySelector(".option-art").innerHTML = thumbnailSvg(group, id, avatar);
+  }
+}
+
 function updateSexOptions() {
   panels.querySelector("#group-facialHair").hidden = avatar.sex !== "male";
-  for (const choice of panels.querySelectorAll("#group-face .choice")) {
-    const id = choice.querySelector("input").value;
-    choice.querySelector(".option-art").innerHTML = thumbnailSvg("face", id, avatar.sex);
-  }
+  refreshThumbnails("face");
+}
+
+function updateHeadwearOptions() {
+  panels.querySelector("#group-headwearColour").hidden = avatar.headwear === "none";
+  refreshThumbnails("headwear");
 }
 
 function applyAvatar(nextAvatar) {
@@ -101,6 +110,7 @@ function applyAvatar(nextAvatar) {
     updateColourName(group);
   }
   updateSexOptions();
+  updateHeadwearOptions();
   renderAvatar();
 }
 
@@ -133,6 +143,7 @@ panels.addEventListener("change", ({ target }) => {
   avatar[target.name] = target.value;
   updateColourName(groups.find(group => group.key === target.name));
   if (target.name === "sex") updateSexOptions();
+  if (target.name === "headwear" || target.name === "headwearColour") updateHeadwearOptions();
   renderAvatar();
 });
 
@@ -142,7 +153,7 @@ shapes.addEventListener("change", ({ target }) => {
 });
 
 randomise.addEventListener("click", () => {
-  const fixed = ["sex", "background", "headwear", "foreground"];
+  const fixed = ["sex", "background", "headwear", "headwearColour", "foreground"];
   if (avatar.sex !== "male") fixed.push("facialHair");
   const selections = groups.filter(({ key }) => !fixed.includes(key)).map(({ key, options }) => {
     const ids = Object.keys(options);

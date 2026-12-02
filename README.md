@@ -4,7 +4,7 @@ Build an illustrated avatar from an original set of mix-and-match parts. Both Fe
 
 Choose from six face shapes. On narrow screens, a compact live preview stays in view as you edit below the main preview.
 
-Find hats under **Hair → Headwear** and props under **Outfit → Foreground**. The torso reaches the bottom of the square frame. Circular exports crop the same composition.
+Find hats under **Hair → Headwear** and props under **Outfit → Foreground**. The nine hat styles adapt to the selected face shape and share eight colour options. The torso reaches the bottom of the square frame. Circular exports crop the same composition.
 
 ## Run locally
 

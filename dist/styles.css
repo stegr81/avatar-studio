@@ -297,6 +297,7 @@ button:focus-visible,
 }
 
 .option-art svg { display: block; width: 100%; max-width: 4rem; height: 100%; }
+#group-headwear .option-art svg { max-width: 5.2rem; }
 .option-name { font-size: .875rem; line-height: 1.2; font-weight: 650; overflow-wrap: anywhere; }
 
 .background-category + .background-category { margin-block-start: 1.25rem; }
