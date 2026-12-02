@@ -63,6 +63,21 @@ export const backgroundCategories = [
       <path d="M0 321 61 268l45 34 69-57 69 61 57-42 99 52v84H0Z" fill="#3a325f"/>
       <path d="M0 352c74-19 153-10 216 0 62 9 122 7 184-10v58H0Z" fill="#2d294e"/>` },
   } },
+  { label: "Christmas", options: {
+    christmas: { label: "Christmas village", colours: ["#322a59", "#936780"], art: () => `
+      <circle cx="332" cy="72" r="35" fill="#fce5ae"/>
+      ${sparkle(59, 62, 11)}${sparkle(109, 98, 5)}${sparkle(284, 59, 7)}${sparkle(375, 121, 8)}
+      <path d="M0 56q200 78 400 0" fill="none" stroke="#9a6c8c" stroke-width="2.5"/>
+      ${[24, 61, 99, 140, 180, 220, 260, 299, 338, 376].map((x, i) => `<circle cx="${x}" cy="${95 - Math.round(((x - 200) / 32) ** 2)}" r="4.5" fill="${["#ffd083", "#ed8c98", "#a4e0c0"][i % 3]}"/>`).join("")}
+      <path d="M0 255q91-35 201-6t199-16v167H0Z" fill="#a697bc"/>
+      <path d="M0 320q105-47 200-9t200-13v102H0Z" fill="#f1e5ef"/>
+      ${pine(50, 133, 1.55, "#286666")}${pine(344, 127, 1.7, "#2d6669")}
+      <path d="M49 130l5 11 12 1-9 8 3 12-11-7-10 7 3-12-9-8 12-1Zm294-7 5 11 12 1-9 8 3 12-11-7-10 7 3-12-9-8 12-1Z" fill="#ffcf7d"/>
+      <path d="M31 214q21 12 40 0m-53 30q32 15 67 1m236-32q24 12 47 0m-60 30q37 18 74 1" fill="none" stroke="#ffd589" stroke-width="4" stroke-linecap="round"/>
+      <path d="M12 297h74v44H12Zm302 9h75v40h-75Z" fill="#a05c68"/><path d="m6 298 42-28 43 28Zm302 8 43-30 43 30Z" fill="#fdf2e6"/>
+      <path d="M26 309h12v13H26Zm31 0h12v13H57Zm273 10h12v13h-12Zm29 0h12v13h-12Z" fill="#ffd175"/>
+      <path d="M25 114h.1m54 26h.1m29 52h.1m268-26h.1m-54 19h.1m-259 93h.1m242-9h.1m68-69h.1" stroke="#fff5e7" stroke-width="4" stroke-linecap="round"/>` },
+  } },
   { label: "Landmarks", options: {
     giza: { label: "Pyramids of Giza", colours: ["#e9a278", "#ffdfa2"], art: () => `
       <circle cx="77" cy="97" r="42" fill="#ffedac"/>

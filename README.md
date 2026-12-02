@@ -6,7 +6,9 @@ Choose from six face shapes. On narrow screens, a compact live preview stays in 
 
 Open **Describe your avatar** to apply catalogue choices from a short description. Try `short copper hair, round glasses, a navy pom-pom hat and a city skyline`. Options you omit stay as selected. Matching runs in the browser and the description is never uploaded.
 
-Find hats under **Hair → Headwear** and props under **Outfit → Foreground**. The nine hat styles adapt to the selected face shape and share eight colour options. The torso reaches the bottom of the square frame. Circular exports crop the same composition.
+Find hats under **Hair → Headwear** and props under **Outfit → Foreground**. Headwear adapts to the selected face shape and shares eight colour options. The torso reaches the bottom of the square frame. Circular exports crop the same composition.
+
+Choose a period costume under **Outfit** to see its matching hairstyles under **Hair**. Returning to everyday clothing restores your everyday hairstyle. Graphic T-shirts and hoodies have a separate **Shirt graphic** picker. Find **Christmas village** under **Background**.
 
 ## Run locally
 
@@ -27,6 +29,7 @@ Set your static host's publish directory to `dist`, or copy the contents of `dis
 - `dist/catalogue.mjs` defines the part choices, artwork and palettes.
 - `dist/backgrounds.mjs` contains the background presets, illustrated scenes and landmarks.
 - `dist/accessories.mjs` contains the illustrated hats and foreground props.
+- `dist/periods.mjs` contains the period looks and their matching hairstyles.
 - `dist/illustration.mjs` assembles one SVG for both preview and export and draws the option thumbnails.
 - `dist/editor.mjs` holds the selections in memory, handles the controls and exports the portrait.
 - `dist/description.mjs` matches common phrases to catalogue choices.

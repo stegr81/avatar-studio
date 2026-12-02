@@ -1,12 +1,12 @@
 export const headwearColours = {
-  navy: { label: "Navy", fill: "#465b78", shade: "#2f405b", light: "#8daac3" },
-  clay: { label: "Terracotta", fill: "#b96756", shade: "#82463e", light: "#edab91" },
-  pine: { label: "Pine green", fill: "#397969", shade: "#27564b", light: "#8cbd9f" },
-  sand: { label: "Sand", fill: "#c6a16c", shade: "#856549", light: "#f3d6a2" },
-  charcoal: { label: "Charcoal", fill: "#55535e", shade: "#373540", light: "#a7a2aa" },
-  plum: { label: "Plum", fill: "#82648c", shade: "#5a405f", light: "#c2a5cb" },
-  cherry: { label: "Cherry", fill: "#bd5062", shade: "#853745", light: "#f4a293" },
-  cream: { label: "Cream", fill: "#f1dfbb", shade: "#b09570", light: "#fff4db" },
+  navy: { label: "Navy", fill: "#465b78", shade: "#2f405b", light: "#8daac3", contrast: "#ffd287" },
+  clay: { label: "Terracotta", fill: "#b96756", shade: "#82463e", light: "#edab91", contrast: "#fcf0bb" },
+  pine: { label: "Pine green", fill: "#397969", shade: "#27564b", light: "#8cbd9f", contrast: "#ffc6ae" },
+  sand: { label: "Sand", fill: "#c6a16c", shade: "#856549", light: "#f3d6a2", contrast: "#4c3856" },
+  charcoal: { label: "Charcoal", fill: "#55535e", shade: "#373540", light: "#a7a2aa", contrast: "#f6c883" },
+  plum: { label: "Plum", fill: "#82648c", shade: "#5a405f", light: "#c2a5cb", contrast: "#f8dda0" },
+  cherry: { label: "Cherry", fill: "#bd5062", shade: "#853745", light: "#f4a293", contrast: "#f8eec5" },
+  cream: { label: "Cream", fill: "#f1dfbb", shade: "#b09570", light: "#fff4db", contrast: "#563e5c" },
 };
 
 const cuffRibs = Array.from({ length: 13 }, (_, i) => {
@@ -45,7 +45,8 @@ export const headwear = {
     <path d="M117 107c46-10 120-10 166 0l32 23c7 5 7 12-1 16-9 4-23 4-37 2-27-5-51-12-77-12s-50 7-77 12c-14 2-28 2-37-2-8-4-8-11-1-16Z" fill="${shade}"/>
     <path d="M117 107c46-10 120-10 166 0l32 23c4 3 5 7-1 9-14 4-33 1-55-4-37-10-81-10-118 0-22 5-41 8-55 4-6-2-5-6-1-9Z" fill="${fill}"/>
     <path d="M92 133c38 0 69-14 108-14s70 14 108 14m-175-38q67-9 134 0" fill="none" stroke="${light}" stroke-width="2.3" stroke-opacity=".77"/>` },
-  earflap: { label: "Earflap hat", art: ({ fill, shade, light }) => `
+  earflap: { label: "Earflap hat", viewBox: "90 17 220 251", art: ({ fill, shade, light, contrast }) => `
+    <path d="M185 49c-6-4-7-11-2-15-2-6 2-11 8-11 4-6 14-6 18 0 6 0 10 5 8 11 5 4 4 11-2 15-7 6-23 6-30 0Z" fill="${contrast}"/>
     <path d="M104 161c0-71 36-117 96-117s96 46 96 117v26c0 26-11 42-25 39-10-2-13-14-13-28v-60c-18-4-37-6-58-6s-40 2-58 6v60c0 14-3 26-13 28-14 3-25-13-25-39Z" fill="${fill}"/>
     <path d="M111 131c20-12 50-20 89-20s69 8 89 20l4 21c-24-14-55-22-93-22s-69 8-93 22Z" fill="${shade}"/>
     <path d="m125 133 10-12 12 5m10-3 12-11 12 7m9-1 10-10 10 10m9 1 12-7 12 11m10 3 12-5 10 12" fill="none" stroke="${light}" stroke-width="3.4"/>
@@ -73,6 +74,41 @@ export const headwear = {
     <path d="M102 105c-23 0-48 7-52 19-5 14 16 25 52 23 34-2 64-11 98-11s64 9 98 11c36 2 57-9 52-23-4-12-29-19-52-19-29 12-61 16-98 16s-69-4-98-16Z" fill="${fill}"/>
     <path d="M58 130c30 11 72 1 98-3 25-4 63-4 88 0 26 4 68 14 98 3M140 77c11-8 31-14 60-14s49 6 60 14" fill="none" stroke="${light}" stroke-opacity=".85" stroke-width="3"/>
     <path d="M238 115c6-10 19-14 29-11-3 8-9 12-19 14 9 1 14 6 13 13-9-1-18-5-23-10l-5 8c-6 1-9-3-8-8 1-6 7-8 13-6Z" fill="${shade}"/>` },
+  ushanka: { label: "Ushanka", viewBox: "85 35 230 202", art: ({ fill, shade, light }) => `
+    <path d="M102 148v-17c0-55 41-86 98-86s98 31 98 86v17Z" fill="${fill}"/>
+    <path d="M111 118c-9 5-16 19-16 32l4 47c2 18 18 29 30 18 5-5 6-16 6-25v-53Zm178 0c9 5 16 19 16 32l-4 47c-2 18-18 29-30 18-5-5-6-16-6-25v-53Z" fill="${shade}"/>
+    <path d="M119 142c-10-6-12-19-8-30-3-11 5-22 17-23 7-9 17-12 28-9 11-7 23-9 35-7 12-3 28-2 39 3 15-1 28 1 36 10 14 2 22 13 20 26 5 10 2 24-7 30Z" fill="${light}"/>
+    <path d="M132 111l7-5m14 12 10-7m19-13 8-5m18 27 9-7m23-12 10-4m9 22 8-5m-155 41 5 7m-5 20 5 8m171-35-5 7m5 20-5 8" fill="none" stroke="${fill}" stroke-width="3" opacity=".7"/>` },
+  tiara: { label: "Tiara", open: true, viewBox: "104 58 192 79", art: ({ fill, light }) => `
+    <path d="M119 111q25-23 44-11l17-21 20-15 20 15 17 21q19-12 44 11l-8 14q-73-19-146 0Z" fill="#e2ac63" stroke="#fff0be" stroke-width="3"/>
+    <path d="m200 75 13 18-13 18-13-18Z" fill="${light}" stroke="${fill}" stroke-width="3"/><path d="m156 103 6 7-6 7-6-7Zm88 0 6 7-6 7-6-7Z" fill="${fill}"/>` },
+  crown: { label: "Crown", open: true, viewBox: "90 43 220 102", art: ({ fill, light }) => `
+    <path d="m105 71 44 26 23-38 28 34 28-34 23 38 44-26-18 61q-77-12-154 0Z" fill="#e2ad58" stroke="#9b6843" stroke-width="3"/>
+    <path d="M123 120q77-13 154 0v12q-77-12-154 0Z" fill="#f9d98a"/><path d="m200 98 11 13-11 11-11-11Z" fill="${fill}"/><circle cx="153" cy="115" r="5" fill="${light}"/><circle cx="247" cy="115" r="5" fill="${light}"/>` },
+  antlers: { label: "Christmas antlers", open: true, viewBox: "76 15 248 129", art: ({ fill, light }) => `
+    <path d="M124 115q34-33 76-33t76 33" fill="none" stroke="${fill}" stroke-width="15"/>
+    <path d="M150 89c-9-22-23-30-42-45m25 13-5-31m3 35-34 1m46 12 9-30m98 45c9-22 23-30 42-45m-25 13 5-31m-3 35 34 1m-46 12-9-30" stroke="#a46849" stroke-width="10" fill="none"/>
+    <path d="M195 81q-23-19-23 4 0 10 25 2m8-6q23-19 23 4 0 10-25 2" fill="${light}"/><circle cx="200" cy="85" r="7" fill="#e26367"/>` },
+  santa: { label: "Santa hat", viewBox: "94 20 245 147", art: ({ fill, shade }) => `
+    <path d="M110 133c4-42 26-76 58-91 42-19 88-6 118 19 16 13 24 35 29 53l-20 9c-7-11-15-18-26-21l10 33Z" fill="${fill}"/>
+    <path d="M237 48q-7 22 32 54l9 24-23 5c-22-31-30-55-18-83Z" fill="${shade}"/>
+    <path d="M109 122c51-16 118-16 164-3 11 3 16 10 13 20-2 9-9 12-16 10-44-13-105-13-154 1-11 3-18-3-19-12-1-7 4-13 12-16Z" fill="#fff2dc"/><circle cx="308" cy="119" r="21" fill="#fff2dc"/>
+    <path d="M113 137q79-19 156 0m30-26q3 15 15 13" stroke="#e1c3a9" stroke-width="2.5" fill="none"/>` },
+};
+
+const lettering = (first, second = "") => `<rect x="157" y="345" width="86" height="43" rx="16" fill="#fff4db" stroke="none"/>
+  <g fill="#34465d" stroke="none" font-family="sans-serif" font-weight="800" text-anchor="middle">
+    <text x="200" y="${second ? 363 : 373}" font-size="${second ? 13 : 22}">${first}</text>
+    ${second ? `<text x="200" y="379" font-size="13">${second}</text>` : ""}</g>`;
+
+export const shirtGraphics = {
+  hola: { label: "Hola!", art: lettering("HOLA!") },
+  hello: { label: "Hello!", art: lettering("HELLO!") },
+  goodVibes: { label: "Good vibes", art: lettering("GOOD", "VIBES") },
+  curious: { label: "Stay curious", art: lettering("STAY", "CURIOUS") },
+  mountain: { label: "Mountain badge", art: `<circle cx="200" cy="366" r="23" fill="#ffe4ae" stroke="none"/><path d="m177 380 15-22 8 11 8-16 15 27Z" fill="#3f776b" stroke="none"/><path d="m188 364 4-6 4 6m9-5 3-6 5 8" stroke="#fff2dc" stroke-width="3" fill="none"/>` },
+  orbit: { label: "Ringed planet", art: `<circle cx="200" cy="366" r="16" fill="#f3a892" stroke="none"/><ellipse cx="200" cy="366" rx="28" ry="8" transform="rotate(-24 200 366)" stroke="#fff1c8" stroke-width="3" fill="none"/><circle cx="223" cy="350" r="3" fill="#fff1c8" stroke="none"/>` },
+  cat: { label: "Cat badge", art: `<path d="M180 374q-4-12 2-24l13 8h10l13-8q6 13 2 24-2 12-20 12t-20-12Z" fill="#fce1ab" stroke="none"/><path d="M189 368h.1m22 0h.1m-14 5 3 3 3-3" stroke="#513c52" stroke-width="3" fill="none"/>` },
 };
 
 export const foregrounds = {

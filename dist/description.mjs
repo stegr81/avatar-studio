@@ -1,4 +1,4 @@
-import { sections } from "./catalogue.mjs";
+import { hairstylesFor, outfits, sections } from "./catalogue.mjs";
 
 const catalogues = Object.fromEntries(sections.flatMap(section => section.groups.map(group => [group.key, group.options])));
 const phrases = new Map();
@@ -33,6 +33,7 @@ addOptions("hair", {
   buzz: ["buzzcut", "buzzed hair", "close cropped hair", "shaved hair", "very short hair"],
   sidePart: ["side parted hair", "side parted"], shortCoils: ["coily hair", "coils"],
   waves: ["long hair", "long wavy hair", "wavy hair", "waves"], bald: ["shaved head"],
+  tudorBraids: ["braided crown hair"], renaissanceRinglets: ["ringlets"], modMop: ["mop top"], decoWaves: ["finger waves"],
 });
 addOptions("eyes", { bright: ["sparkly"], happy: ["smiling"], calm: ["relaxed"], wide: ["wide open"] }, label => [`${label} eyes`, `eyes ${label}`]);
 addOptions("glasses", { round: ["circular"], square: ["rectangular"] }, label => [`${label} glasses`, `${label} spectacles`, `${label} frames`]);
@@ -44,17 +45,23 @@ addOptions("headwear", {
   beanie: ["beanie", "knit hat", "knitted hat"], pomPom: ["pom pom", "pompom", "pompom hat"],
   cap: ["cap", "ball cap", "baseball hat"], bucket: ["bucket"], earflap: ["ear flap hat", "earflaps"],
   flatCap: ["newsboy cap"], sunHat: ["sun hat", "wide brim hat"],
+  ushanka: ["russian hat", "russian style hat", "fur hat"], antlers: ["antlers", "reindeer antlers"], santa: ["father christmas hat"],
 });
 addOptions("mouth", {
   grin: ["grinning", "big smile", "broad smile", "toothy smile", "laughing"], smile: ["smiling", "slight smile", "closed mouth smile"],
   neutral: ["neutral expression", "serious expression", "serious"], surprised: ["surprised expression"], smirk: ["smirking"],
 });
-addOptions("outfit", { jacket: ["blazer"], tee: ["tee", "tee shirt", "tshirt"], hoodie: ["hooded sweatshirt", "hooded jumper"], collared: ["button up shirt", "button down shirt", "shirt"] });
+addOptions("outfit", {
+  jacket: ["blazer"], tee: ["tee", "tee shirt", "tshirt"], hoodie: ["hooded sweatshirt", "hooded jumper"], collared: ["button up shirt", "button down shirt", "shirt"],
+  graphicTee: ["graphic tee", "printed shirt"], graphicHoodie: ["printed hoodie"], mod: ["1960s", "60s", "sixties", "mod"], deco: ["art deco", "1920s"],
+}, label => [label, `${label} outfit`, `${label} costume`]);
+addOptions("graphic", { hola: ["hola graphic"], hello: ["hello graphic"], orbit: ["planet badge"] });
 addOptions("foreground", { laptop: ["computer", "notebook computer"], mug: ["mug", "coffee cup", "cup of coffee"], book: ["book"], mic: ["mic", "podcast microphone"] });
 addOptions("background", {
   transparent: ["clear"], gradient: ["gradient", "sunrise"], dots: ["polka dots", "dotted"],
   city: ["city", "cityscape", "skyline"], beach: ["seaside"], forest: ["woods", "woodland"], winter: ["snowy landscape", "snowy hills", "winter scene"],
   stars: ["night sky", "starry sky", "stars"], giza: ["pyramids", "giza"], colosseum: ["coliseum"],
+  christmas: ["christmas", "christmas scene", "festive village"],
 }, label => {
   const qualified = [`${label} background`, `${label} backdrop`, `background ${label}`, `backdrop ${label}`];
   return ["Lavender", "Mint", "Peach", "clear", "dotted"].includes(label) ? qualified : [label, ...qualified];
@@ -80,7 +87,7 @@ function addColours(group, aliases) {
   }
 }
 
-addColours("hairColour", { plum: ["plum"], black: ["black"], brown: ["brown", "brunette"], copper: ["ginger", "red"], gold: ["golden blonde", "blonde", "blond"], lilac: ["purple"] });
+addColours("hairColour", { plum: ["plum"], black: ["black"], brown: ["brown", "brunette"], copper: ["ginger", "red"], gold: ["golden blonde", "blonde", "blond"], lilac: ["purple"], grey: ["gray", "silver"] });
 addColours("headwearColour", { navy: ["navy blue", "dark blue", "blue"], clay: ["clay"], pine: ["pine", "forest green", "green"], sand: ["beige"], charcoal: ["gray", "grey", "black"], plum: ["purple"], cherry: ["red"], cream: ["white", "ivory"] });
 addColours("outfitColour", { violet: ["purple"], paprika: ["red"], yellow: ["yellow", "gold"], navy: ["navy blue", "dark blue", "blue"], rose: ["pink"] });
 addColours("skin", { porcelain: ["fair"], peach: ["light"], honey: ["medium"], caramel: ["tan"], chestnut: ["brown"], espresso: ["deep"] });
@@ -193,6 +200,22 @@ export function matchDescription(description, currentAvatar) {
   if (selected.headwearColour && (selected.headwear ?? currentAvatar.headwear) === "none") {
     delete selected.headwearColour;
     notes.push("Choose a hat style to apply a headwear colour.");
+  }
+  if (selected.headwear === "santa" && currentAvatar.headwear === "none" && !selected.headwearColour) selected.headwearColour = "cherry";
+
+  const outfit = selected.outfit ?? currentAvatar.outfit;
+  if (selected.hair && !hairstylesFor(outfit).includes(selected.hair)) {
+    const suitableOutfit = Object.values(outfits).find(style => style.hairstyles?.includes(selected.hair));
+    notes.push(`${catalogues.hair[selected.hair].label} is available with ${suitableOutfit?.label ?? "everyday clothing"}.`);
+    delete selected.hair;
+  }
+  if (selected.graphic && !outfits[outfit].graphic) {
+    if (outfit === "tee" || outfit === "hoodie") {
+      selected.outfit = outfit === "tee" ? "graphicTee" : "graphicHoodie";
+    } else {
+      delete selected.graphic;
+      notes.push("Choose a Graphic T-shirt or Graphic hoodie to apply a shirt graphic.");
+    }
   }
   return { selected, unmatched, notes };
 }

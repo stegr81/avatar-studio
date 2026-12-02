@@ -1,5 +1,6 @@
 import { backgroundCategories, backgrounds } from "./backgrounds.mjs";
-import { foregrounds, headwear, headwearColours } from "./accessories.mjs";
+import { foregrounds, headwear, headwearColours, shirtGraphics } from "./accessories.mjs";
+import { periodHair, periodOutfits } from "./periods.mjs";
 
 // Option IDs describe traits so future style packs can redraw the same choices.
 export const sexes = {
@@ -62,9 +63,10 @@ export const hairColours = {
   copper: { label: "Copper", fill: "#ab4f38" },
   gold: { label: "Golden blond", fill: "#e7ae5e" },
   lilac: { label: "Lilac", fill: "#a47add" },
+  grey: { label: "Grey", fill: "#8b8994" },
 };
 
-export const hair = {
+const everydayHair = {
   bob: {
     label: "Side-swept bob",
     back: "M107 124c-3-50 34-89 88-89 62 0 98 39 98 101v62c0 31 10 40 16 49-21 17-58 20-80 6h-58c-26 13-63 8-80-8 11-11 16-30 16-52Z",
@@ -107,6 +109,12 @@ export const hair = {
   bald: { label: "Bald" },
 };
 
+export const hair = { ...everydayHair, ...periodHair };
+
+export function hairstylesFor(outfit) {
+  return periodOutfits[outfit]?.hairstyles ?? Object.keys(everydayHair);
+}
+
 const moustache = `<path d="M200 210c-8-4-16-2-23 2-5 3-10 5-17 4 5 9 15 10 25 7l15-4 15 4c10 3 20 2 25-7-7 1-12-1-17-4-7-4-15-6-23-2Z"/>`;
 
 export const facialHair = {
@@ -122,7 +130,7 @@ export const facialHair = {
   },
   short: {
     label: "Short beard",
-    art: `${moustache}<path d="M129 184c9 21 20 36 37 43 7 3 9 10 15 16 5 5 12 8 19 8s14-3 19-8c6-6 8-13 15-16 17-7 28-22 37-43 4 25-9 51-24 66-13 14-28 20-47 21-19-1-34-7-47-21-15-15-28-41-24-66Z"/>`,
+    art: `<path fill-rule="evenodd" d="M128 179c4 22 16 39 35 43 9-1 13-13 25-14 4 0 8 1 12 3 4-2 8-3 12-3 12 1 16 13 25 14 19-4 31-21 35-43 9 24-2 53-20 71-14 16-30 23-52 23s-38-7-52-23c-18-18-29-47-20-71Zm45 48c2-7 10-9 27-9s25 2 27 9c5 13-6 24-13 24-5 0-8-5-14-5s-9 5-14 5c-7 0-18-11-13-24Z"/>`,
   },
   full: {
     label: "Full beard",
@@ -173,7 +181,9 @@ export const outfitColours = {
   rose: { label: "Rose", fill: "#d680a1" },
 };
 
-export const outfits = {
+const hoodieBody = `<path fill="var(--fabric)" d="M160 276c-5-10-12-12-20-5-10 8-17 20-17 28 0 12 35 26 77 31 42-5 77-19 77-31 0-8-7-20-17-28-8-7-15-5-20 5-7 11-22 25-40 25s-33-14-40-25Z"/>`;
+
+const everydayOutfits = {
   jacket: {
     label: "Jacket",
     art: `<path fill="#fcdfb1" d="M153 276c11 19 28 30 47 30s36-11 47-30l18 22-13 108H148l-13-108Z"/>
@@ -188,8 +198,7 @@ export const outfits = {
   },
   hoodie: {
     label: "Hoodie",
-    art: `<path fill="var(--fabric)" d="M160 276c-5-10-12-12-20-5-10 8-17 20-17 28 0 12 35 26 77 31 42-5 77-19 77-31 0-8-7-20-17-28-8-7-15-5-20 5-7 11-22 25-40 25s-33-14-40-25Z"/>
-      <path d="M176 325v24m48-24v24m-48-5v7m48-7v7"/>`,
+    art: `${hoodieBody}<path d="M176 325v24m48-24v24m-48-5v7m48-7v7"/>`,
   },
   collared: {
     label: "Collared shirt",
@@ -197,6 +206,10 @@ export const outfits = {
       <circle cx="209" cy="337" r="2"/><circle cx="209" cy="357" r="2"/><circle cx="209" cy="377" r="2"/>`,
   },
 };
+
+everydayOutfits.graphicTee = { ...everydayOutfits.tee, label: "Graphic T-shirt", graphic: true };
+everydayOutfits.graphicHoodie = { label: "Graphic hoodie", graphic: true, art: `${hoodieBody}<path d="M176 325v15m48-15v15"/>` };
+export const outfits = { ...everydayOutfits, ...periodOutfits };
 
 export const defaultAvatar = Object.freeze({
   sex: "female",
@@ -212,6 +225,7 @@ export const defaultAvatar = Object.freeze({
   glasses: "round",
   outfit: "jacket",
   outfitColour: "teal",
+  graphic: "hola",
   foreground: "none",
   background: "transparent",
 });
@@ -246,8 +260,12 @@ export const sections = [
   {
     key: "outfit", label: "Outfit", icon: "m7 4-5 3 2 5 3-1v9h10v-9l3 1 2-5-5-3a5 5 0 0 1-10 0Z",
     groups: [
-      { key: "outfit", label: "Clothing", options: outfits },
+      { key: "outfit", label: "Clothing", options: outfits, categories: [
+        { label: "Everyday clothing", options: everydayOutfits },
+        { label: "Period costumes", options: periodOutfits },
+      ] },
       { key: "outfitColour", label: "Clothing colour", options: outfitColours, swatches: true },
+      { key: "graphic", label: "Shirt graphic", options: shirtGraphics },
       { key: "foreground", label: "Foreground", options: foregrounds },
     ],
   },

@@ -1,6 +1,6 @@
 import { eyes, faces, facialHair, glasses, hair, hairColours, mouths, outfits, outfitColours, skins } from "./catalogue.mjs";
 import { backgroundArt, backgrounds } from "./backgrounds.mjs";
-import { foregrounds, headwear, headwearColours } from "./accessories.mjs";
+import { foregrounds, headwear, headwearColours, shirtGraphics } from "./accessories.mjs";
 
 const ink = "#2c2135";
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -57,12 +57,13 @@ function beard(option, colour) {
   return outline(`<g fill="${colour}" color="${colour}">${option.art}</g>`);
 }
 
-function clothing(style, colour, skin) {
+function clothing(style, colour, skin, graphic) {
   return outline(`<g style="--fabric:${colour}">
     <path fill="${skin.fill}" d="M170 239h60v33c0 9 6 13 13 17-8 13-23 22-43 22s-35-9-43-22c7-4 13-8 13-17Z"/>
     <path fill="${skin.shade}" stroke="none" d="M172 240h56v24c-10 8-23 13-36 13-7 0-13-1-21-3l1-7Z"/>
     <path fill="${colour}" d="M161 272c8 13 21 23 39 23s31-10 39-23l46 15c30 10 51 35 58 69l10 51H47l10-51c7-34 28-59 58-69Z"/>
     ${style.art}
+    ${style.graphic ? shirtGraphics[graphic]?.art ?? shirtGraphics.hola.art : ""}
   </g>`);
 }
 
@@ -73,8 +74,9 @@ function characterArt(avatar, id) {
   const scalp = facePath(avatar.face, avatar.sex);
   const hat = headwear[avatar.headwear];
   const wearsHat = Boolean(hat?.art);
+  const tucksHair = wearsHat && !hat.open;
   const fit = wearsHat ? hatFit(avatar.face, avatar.sex) : "";
-  const showHair = art => wearsHat ? `<g clip-path="url(#hat-hair-${id})">${art}</g>` : art;
+  const showHair = art => tucksHair ? `<g clip-path="url(#hat-hair-${id})">${art}</g>` : art;
   const male = avatar.sex === "male";
   const features = male ? {
     brows: '<path stroke-width="7" d="M142 150c10-4 24-5 39-1m38 0c15-4 29-3 39 1"/>',
@@ -87,13 +89,13 @@ function characterArt(avatar, id) {
   };
   const facialHairStyle = facialHair[avatar.facialHair];
 
-  const hatClip = wearsHat ? `<defs><clipPath id="hat-hair-${id}">
+  const hatClip = tucksHair ? `<defs><clipPath id="hat-hair-${id}">
     <path transform="${fit}" d="M0 160c40 0 73 0 96-9 10-4 18-16 25-19 47-17 111-17 158 0 7 3 15 15 25 19 23 9 56 9 96 9v340H0Z"/>
   </clipPath></defs>` : "";
   const fittedHat = wearsHat ? `<g transform="${fit}">${hatArt(hat, avatar.headwearColour)}</g>` : "";
 
   return `${hatClip}${showHair(hairLayer(hairstyle.back, hairColour))}
-    ${clothing(outfits[avatar.outfit], outfitColours[avatar.outfitColour].fill, skin)}
+    ${clothing(outfits[avatar.outfit], outfitColours[avatar.outfitColour].fill, skin, avatar.graphic)}
     ${head(scalp, skin)}
     ${features.cheeks}
     ${male && facialHairStyle?.art ? beard(facialHairStyle, hairColour) : ""}
@@ -158,7 +160,11 @@ export function thumbnailSvg(group, option, avatar) {
       break;
     case "outfit":
       viewBox = "45 253 310 150";
-      art = clothing(outfits[option], outfitColours.teal.fill, skin);
+      art = clothing(outfits[option], outfitColours.teal.fill, skin, avatar.graphic);
+      break;
+    case "graphic":
+      viewBox = "153 337 94 58";
+      art = `<g stroke-linecap="round" stroke-linejoin="round">${shirtGraphics[option].art}</g>`;
       break;
     case "headwear": {
       const style = headwear[option];
@@ -166,7 +172,7 @@ export function thumbnailSvg(group, option, avatar) {
         viewBox = "150 140 100 66";
         art = outline(emptyChoice, 4.5);
       } else {
-        viewBox = option === "earflap" ? "90 38 220 230" : "42 14 316 143";
+        viewBox = style.viewBox ?? "42 14 316 143";
         art = `<g stroke-linecap="round" stroke-linejoin="round">${hatArt(style, avatar.headwearColour)}</g>`;
       }
       break;

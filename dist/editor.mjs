@@ -1,4 +1,4 @@
-import { defaultAvatar, sections } from "./catalogue.mjs";
+import { defaultAvatar, hairstylesFor, outfits, sections } from "./catalogue.mjs";
 import { matchDescription } from "./description.mjs";
 import { portraitSvg, thumbnailSvg } from "./illustration.mjs";
 
@@ -21,6 +21,7 @@ const groups = sections.flatMap(section => section.groups);
 const exportSize = 1024;
 let avatar = { ...defaultAvatar };
 let exportShape = "square";
+const savedHair = new Map();
 
 function renderCompactPortrait() {
   if (!compactPreview.hidden) {
@@ -50,13 +51,13 @@ function renderChoices({ key, options, swatches, categories, textOnly }) {
   }).join("");
 
   const className = textOnly ? "segmented-control" : swatches ? "swatches" : "options";
-  return `<div class="${className}${categories ? " background-options" : ""}">${choices}</div>`;
+  return `<div class="${className}${categories && key === "background" ? " background-options" : ""}">${choices}</div>`;
 }
 
 function renderGroup(group) {
   const { key, label, swatches, categories } = group;
   const choices = categories
-    ? categories.map(category => `<div class="background-category">
+    ? categories.map(category => `<div class="option-category">
         <h3>${category.label}</h3>
         ${renderChoices({ ...group, options: category.options })}
       </div>`).join("")
@@ -64,6 +65,7 @@ function renderGroup(group) {
 
   return `<fieldset class="group" id="group-${key}">
       <legend${categories ? ' class="visually-hidden"' : ""}>${label}${swatches ? ` <span class="colour-name" data-colour-for="${key}"></span>` : ""}</legend>
+      ${key === "hair" ? '<p class="group-hint" id="period-hair-hint" hidden></p>' : ""}
       ${choices}
     </fieldset>`;
 }
@@ -109,14 +111,32 @@ function updateHeadwearOptions() {
   refreshThumbnails("headwear");
 }
 
+function updateOutfitOptions(availableHair) {
+  for (const input of panels.querySelectorAll('#group-hair input')) {
+    input.disabled = !availableHair.includes(input.value);
+    input.closest("label").hidden = input.disabled;
+  }
+  const outfit = outfits[avatar.outfit];
+  const hint = document.querySelector("#period-hair-hint");
+  hint.hidden = !outfit.hairstyles;
+  hint.textContent = outfit.hairstyles ? `Hairstyles for ${outfit.label}.` : "";
+  panels.querySelector("#group-graphic").hidden = !outfit.graphic;
+  refreshThumbnails("outfit");
+}
+
 function applyAvatar(nextAvatar) {
-  avatar = nextAvatar;
+  const availableHair = hairstylesFor(nextAvatar.outfit);
+  const wardrobe = outfits[nextAvatar.outfit].hairstyles ? nextAvatar.outfit : "everyday";
+  const hairstyle = availableHair.includes(nextAvatar.hair) ? nextAvatar.hair : savedHair.get(wardrobe) ?? availableHair[0];
+  avatar = { ...nextAvatar, hair: hairstyle };
+  savedHair.set(wardrobe, hairstyle);
   for (const group of groups) {
     panels.querySelector(`input[name="${group.key}"][value="${avatar[group.key]}"]`).checked = true;
     updateColourName(group);
   }
   updateSexOptions();
   updateHeadwearOptions();
+  updateOutfitOptions(availableHair);
   renderAvatar();
 }
 
@@ -174,10 +194,19 @@ tabs.addEventListener("keydown", event => {
 
 panels.addEventListener("change", ({ target }) => {
   if (!target.matches('input[type="radio"]')) return;
+  if (target.name === "outfit" || target.name === "hair") {
+    applyAvatar({ ...avatar, [target.name]: target.value });
+    return;
+  }
+  if (target.name === "headwear" && target.value === "santa" && avatar.headwear === "none") {
+    applyAvatar({ ...avatar, headwear: "santa", headwearColour: "cherry" });
+    return;
+  }
   avatar[target.name] = target.value;
   updateColourName(groups.find(group => group.key === target.name));
   if (target.name === "sex") updateSexOptions();
   if (target.name === "headwear" || target.name === "headwearColour") updateHeadwearOptions();
+  if (target.name === "graphic") refreshThumbnails("outfit");
   renderAvatar();
 });
 
@@ -189,8 +218,11 @@ shapes.addEventListener("change", ({ target }) => {
 randomise.addEventListener("click", () => {
   const fixed = ["sex", "background", "headwear", "headwearColour", "foreground"];
   if (avatar.sex !== "male") fixed.push("facialHair");
+  if (outfits[avatar.outfit].hairstyles) fixed.push("outfit");
   const selections = groups.filter(({ key }) => !fixed.includes(key)).map(({ key, options }) => {
-    const ids = Object.keys(options);
+    let ids = Object.keys(options);
+    if (key === "hair") ids = hairstylesFor(avatar.outfit);
+    if (key === "outfit") ids = ids.filter(id => !outfits[id].hairstyles);
     return [key, ids[Math.floor(Math.random() * ids.length)]];
   });
   applyAvatar({ ...avatar, ...Object.fromEntries(selections) });
@@ -198,6 +230,7 @@ randomise.addEventListener("click", () => {
 
 reset.addEventListener("click", () => {
   exportShape = "square";
+  savedHair.clear();
   shapes.querySelector('input[value="square"]').checked = true;
   applyAvatar({ ...defaultAvatar });
   clearDescriptionResult();
