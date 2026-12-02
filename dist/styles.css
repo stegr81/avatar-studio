@@ -125,6 +125,13 @@ button:focus-visible,
 .description-result:not(:empty) { padding: .65rem .75rem; border-radius: .55rem; background: #fff; color: #432c65; overflow-wrap: anywhere; }
 .description-preview-link { justify-self: start; color: var(--accent-dark); font-size: .875rem; font-weight: 700; }
 
+.export-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.share-status { margin: 0; color: var(--text-muted); font-size: .875rem; line-height: 1.5; }
+.share-status:not(:empty) { margin-block-start: .6rem; }
+.share-field { display: grid; gap: .3rem; margin-block-start: .55rem; }
+.share-field label { font-size: .875rem; font-weight: 700; }
+.share-field input { min-width: 0; width: 100%; padding: .55rem .65rem; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: .5rem; font: inherit; }
+
 .studio {
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
@@ -273,7 +280,7 @@ button:focus-visible,
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.48fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 1.6fr);
   gap: .25rem;
   padding: .28rem;
   background: #f7f4fb;
@@ -355,6 +362,8 @@ button:focus-visible,
 
 .option-art svg { display: block; width: 100%; max-width: 4rem; height: 100%; }
 #group-headwear .option-art svg { max-width: 5.2rem; }
+#group-style .option-art { height: 6rem; }
+#group-style .option-art svg { max-width: 6rem; }
 .option-name { font-size: .875rem; line-height: 1.2; font-weight: 650; overflow-wrap: anywhere; }
 
 .option-category + .option-category { margin-block-start: 1.25rem; }
@@ -429,7 +438,8 @@ button:focus-visible,
 }
 
 @container (max-width: 29rem) {
-  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr); }
+  .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabs .tab:last-child { grid-column: span 2; }
 }
 
 @media (max-width: 23rem) {

@@ -67,12 +67,23 @@
               <span class="shape-mark round" aria-hidden="true"></span>Circle
             </label>
           </fieldset>
-          <button class="button button-primary" id="download" type="button" disabled>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-            Download PNG
-          </button>
+          <div class="export-actions">
+            <button class="button button-secondary" id="share" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m10 13 4-4m-6 7-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2 8a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-1 1"/></svg>
+              Share link
+            </button>
+            <button class="button button-primary" id="download" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+              Download PNG
+            </button>
+          </div>
         </div>
         <p class="export-size">1024 × 1024 pixels</p>
+        <p class="share-status" id="share-status" role="status" aria-atomic="true"></p>
+        <div class="share-field" id="share-field" hidden>
+          <label for="share-url">Avatar link</label>
+          <input type="url" id="share-url" readonly>
+        </div>
         <p class="status" id="status" role="status" hidden></p>
       </section>
 

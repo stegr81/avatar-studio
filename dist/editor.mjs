@@ -1,6 +1,7 @@
-import { defaultAvatar, hairstylesFor, outfits, sections } from "./catalogue.mjs";
+import { availableParts, choiceGroups, defaultAvatar, outfits, sections } from "./catalogue.mjs";
 import { matchDescription } from "./description.mjs";
 import { portraitSvg, thumbnailSvg } from "./illustration.mjs";
+import { readShare, shareUrl } from "./share.mjs";
 
 const tabs = document.querySelector("#tabs");
 const panels = document.querySelector("#panels");
@@ -11,17 +12,21 @@ const randomise = document.querySelector("#randomise");
 const reset = document.querySelector("#reset");
 const shapes = document.querySelector("#export-shape");
 const download = document.querySelector("#download");
+const shareButton = document.querySelector("#share");
+const shareStatus = document.querySelector("#share-status");
+const shareField = document.querySelector("#share-field");
+const shareInput = document.querySelector("#share-url");
 const status = document.querySelector("#status");
 const describePanel = document.querySelector("#describe-panel");
 const describeForm = document.querySelector("#describe-form");
 const describeText = document.querySelector("#describe-text");
 const describeResult = document.querySelector("#describe-result");
 const describePreviewLink = document.querySelector("#describe-preview-link");
-const groups = sections.flatMap(section => section.groups);
+const groups = choiceGroups;
 const exportSize = 1024;
 let avatar = { ...defaultAvatar };
 let exportShape = "square";
-const savedHair = new Map();
+const savedParts = new Map();
 
 function renderCompactPortrait() {
   if (!compactPreview.hidden) {
@@ -32,6 +37,8 @@ function renderCompactPortrait() {
 function renderAvatar() {
   portrait.innerHTML = portraitSvg(avatar, exportShape);
   renderCompactPortrait();
+  shareStatus.textContent = "";
+  shareField.hidden = true;
 }
 
 function renderChoices({ key, options, swatches, categories, textOnly }) {
@@ -111,32 +118,47 @@ function updateHeadwearOptions() {
   refreshThumbnails("headwear");
 }
 
-function updateOutfitOptions(availableHair) {
-  for (const input of panels.querySelectorAll('#group-hair input')) {
-    input.disabled = !availableHair.includes(input.value);
-    input.closest("label").hidden = input.disabled;
+function updateStyleOptions(available) {
+  for (const [group, ids] of Object.entries(available)) {
+    for (const input of panels.querySelectorAll(`#group-${group} input`)) {
+      input.disabled = !ids.includes(input.value);
+      input.closest("label").hidden = input.disabled;
+    }
   }
-  const outfit = outfits[avatar.outfit];
+  const period = avatar.style === "period";
+  const anime = avatar.style === "anime";
+  panels.querySelector("#group-costume").hidden = !period;
+  panels.querySelector("#group-outfit").hidden = period;
   const hint = document.querySelector("#period-hair-hint");
-  hint.hidden = !outfit.hairstyles;
-  hint.textContent = outfit.hairstyles ? `Hairstyles for ${outfit.label}.` : "";
-  panels.querySelector("#group-graphic").hidden = !outfit.graphic;
-  refreshThumbnails("outfit");
+  hint.hidden = !period;
+  hint.textContent = period ? `Hairstyles for ${outfits[avatar.costume].label}.` : "";
+  panels.querySelector("#group-graphic").hidden = period || anime || !outfits[avatar.outfit].graphic;
+  for (const group of ["hair", "eyes", "mouth", "outfit"]) refreshThumbnails(group);
 }
 
-function applyAvatar(nextAvatar) {
-  const availableHair = hairstylesFor(nextAvatar.outfit);
-  const wardrobe = outfits[nextAvatar.outfit].hairstyles ? nextAvatar.outfit : "everyday";
-  const hairstyle = availableHair.includes(nextAvatar.hair) ? nextAvatar.hair : savedHair.get(wardrobe) ?? availableHair[0];
-  avatar = { ...nextAvatar, hair: hairstyle };
-  savedHair.set(wardrobe, hairstyle);
+function partScope(key, selection) {
+  if (selection.style === "anime") return `${key}:anime`;
+  if (key === "hair" && selection.style === "period") return `hair:${selection.costume}`;
+  return `${key}:everyday`;
+}
+
+function applyAvatar(changes) {
+  const next = { ...avatar, ...changes };
+  const available = availableParts(next);
+  for (const [key, ids] of Object.entries(available)) {
+    const scope = partScope(key, next);
+    if (!Object.hasOwn(changes, key) && scope !== partScope(key, avatar)) next[key] = savedParts.get(scope) ?? next[key];
+    if (!ids.includes(next[key])) next[key] = ids[0];
+    savedParts.set(scope, next[key]);
+  }
+  avatar = next;
   for (const group of groups) {
     panels.querySelector(`input[name="${group.key}"][value="${avatar[group.key]}"]`).checked = true;
     updateColourName(group);
   }
   updateSexOptions();
   updateHeadwearOptions();
-  updateOutfitOptions(availableHair);
+  updateStyleOptions(available);
   renderAvatar();
 }
 
@@ -152,7 +174,7 @@ describeForm.addEventListener("submit", event => {
 
   const { selected, unmatched, notes } = matchDescription(description, avatar);
   const matches = groups.filter(({ key }) => Object.hasOwn(selected, key));
-  if (matches.length) applyAvatar({ ...avatar, ...selected });
+  if (matches.length) applyAvatar(selected);
 
   const list = matches.map(({ key, label, options }) => `${label.toLowerCase()} — ${options[selected[key]].label.toLowerCase()}`);
   const summary = list.length ? `Matched ${list.join(", ")}.` : "No catalogue options matched.";
@@ -194,12 +216,12 @@ tabs.addEventListener("keydown", event => {
 
 panels.addEventListener("change", ({ target }) => {
   if (!target.matches('input[type="radio"]')) return;
-  if (target.name === "outfit" || target.name === "hair") {
-    applyAvatar({ ...avatar, [target.name]: target.value });
+  if (["style", "costume", "outfit", "face", "hair"].includes(target.name)) {
+    applyAvatar({ [target.name]: target.value });
     return;
   }
   if (target.name === "headwear" && target.value === "santa" && avatar.headwear === "none") {
-    applyAvatar({ ...avatar, headwear: "santa", headwearColour: "cherry" });
+    applyAvatar({ headwear: "santa", headwearColour: "cherry" });
     return;
   }
   avatar[target.name] = target.value;
@@ -216,25 +238,55 @@ shapes.addEventListener("change", ({ target }) => {
 });
 
 randomise.addEventListener("click", () => {
-  const fixed = ["sex", "background", "headwear", "headwearColour", "foreground"];
+  const fixed = ["style", "costume", "sex", "background", "headwear", "headwearColour", "foreground"];
   if (avatar.sex !== "male") fixed.push("facialHair");
-  if (outfits[avatar.outfit].hairstyles) fixed.push("outfit");
+  if (avatar.style === "period") fixed.push("outfit");
+  const available = availableParts(avatar);
   const selections = groups.filter(({ key }) => !fixed.includes(key)).map(({ key, options }) => {
-    let ids = Object.keys(options);
-    if (key === "hair") ids = hairstylesFor(avatar.outfit);
-    if (key === "outfit") ids = ids.filter(id => !outfits[id].hairstyles);
+    const ids = available[key] ?? Object.keys(options);
     return [key, ids[Math.floor(Math.random() * ids.length)]];
   });
-  applyAvatar({ ...avatar, ...Object.fromEntries(selections) });
+  applyAvatar(Object.fromEntries(selections));
 });
 
 reset.addEventListener("click", () => {
   exportShape = "square";
-  savedHair.clear();
+  savedParts.clear();
+  if (readShare(location.hash)) history.replaceState(null, "", location.pathname + location.search);
   shapes.querySelector('input[value="square"]').checked = true;
   applyAvatar({ ...defaultAvatar });
   clearDescriptionResult();
 });
+
+shareButton.addEventListener("click", async () => {
+  const link = shareUrl(location.href, avatar, exportShape);
+  try {
+    await navigator.clipboard.writeText(link);
+    shareField.hidden = true;
+    shareStatus.textContent = "Link copied.";
+  } catch {
+    shareInput.value = link;
+    shareField.hidden = false;
+    shareStatus.textContent = "Select and copy this link to share your avatar.";
+    shareInput.focus();
+    shareInput.select();
+  }
+});
+
+function openSharedAvatar() {
+  const result = readShare(location.hash);
+  if (!result) return;
+  if (result.error) {
+    shareStatus.textContent = result.error;
+    return;
+  }
+  savedParts.clear();
+  exportShape = result.shape;
+  shapes.querySelector(`input[value="${exportShape}"]`).checked = true;
+  applyAvatar(result.avatar);
+  clearDescriptionResult();
+  shareStatus.textContent = result.adjusted ? "Opened shared avatar with defaults for unavailable choices." : "Opened shared avatar.";
+}
 
 async function createPng(svg) {
   const artwork = svg.cloneNode(true);
@@ -289,6 +341,8 @@ download.addEventListener("click", async () => {
 renderEditor();
 selectTab(tabs.firstElementChild);
 applyAvatar(avatar);
+openSharedAvatar();
+window.addEventListener("hashchange", openSharedAvatar);
 
 const stackedLayout = window.matchMedia("(max-width: 51.999rem)");
 let mainPortraitVisible = true;
@@ -309,3 +363,4 @@ describePanel.hidden = false;
 reset.disabled = false;
 shapes.disabled = false;
 download.disabled = false;
+shareButton.disabled = false;

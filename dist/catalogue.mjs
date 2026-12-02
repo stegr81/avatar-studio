@@ -1,6 +1,7 @@
 import { backgroundCategories, backgrounds } from "./backgrounds.mjs";
 import { foregrounds, headwear, headwearColours, shirtGraphics } from "./accessories.mjs";
 import { periodHair, periodOutfits } from "./periods.mjs";
+import { animeFaces, animeHair, animeOutfits } from "./anime.mjs";
 
 // Option IDs describe traits so future style packs can redraw the same choices.
 export const sexes = {
@@ -211,7 +212,23 @@ everydayOutfits.graphicTee = { ...everydayOutfits.tee, label: "Graphic T-shirt",
 everydayOutfits.graphicHoodie = { label: "Graphic hoodie", graphic: true, art: `${hoodieBody}<path d="M176 325v15m48-15v15"/>` };
 export const outfits = { ...everydayOutfits, ...periodOutfits };
 
+export const stylePacks = {
+  everyday: { label: "Everyday" },
+  period: { label: "Period costumes" },
+  anime: { label: "Anime" },
+};
+
+export function availableParts(avatar) {
+  return {
+    face: Object.keys(avatar.style === "anime" ? animeFaces : faces),
+    hair: avatar.style === "anime" ? Object.keys(animeHair) : hairstylesFor(avatar.style === "period" ? avatar.costume : avatar.outfit),
+    outfit: Object.keys(avatar.style === "anime" ? animeOutfits : everydayOutfits),
+  };
+}
+
 export const defaultAvatar = Object.freeze({
+  style: "everyday",
+  costume: "tudor",
   sex: "female",
   face: "oval",
   skin: "honey",
@@ -231,6 +248,13 @@ export const defaultAvatar = Object.freeze({
 });
 
 export const sections = [
+  {
+    key: "style", label: "Style", icon: "m12 2 2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2Zm7 13 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z",
+    groups: [
+      { key: "style", label: "Style pack", options: stylePacks },
+      { key: "costume", label: "Period costume", options: periodOutfits },
+    ],
+  },
   {
     key: "face", label: "Face", icon: "M8 4h8a4 4 0 0 1 4 4v5a8 8 0 0 1-16 0V8a4 4 0 0 1 4-4Zm1 7h.01m5.99 0h.01M9 15c1.5 1.5 4.5 1.5 6 0",
     groups: [
@@ -260,10 +284,7 @@ export const sections = [
   {
     key: "outfit", label: "Outfit", icon: "m7 4-5 3 2 5 3-1v9h10v-9l3 1 2-5-5-3a5 5 0 0 1-10 0Z",
     groups: [
-      { key: "outfit", label: "Clothing", options: outfits, categories: [
-        { label: "Everyday clothing", options: everydayOutfits },
-        { label: "Period costumes", options: periodOutfits },
-      ] },
+      { key: "outfit", label: "Clothing", options: everydayOutfits },
       { key: "outfitColour", label: "Clothing colour", options: outfitColours, swatches: true },
       { key: "graphic", label: "Shirt graphic", options: shirtGraphics },
       { key: "foreground", label: "Foreground", options: foregrounds },
@@ -274,3 +295,5 @@ export const sections = [
     groups: [{ key: "background", label: "Background", options: backgrounds, categories: backgroundCategories }],
   },
 ];
+
+export const choiceGroups = sections.flatMap(section => section.groups);

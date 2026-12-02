@@ -1,6 +1,7 @@
-import { eyes, faces, facialHair, glasses, hair, hairColours, mouths, outfits, outfitColours, skins } from "./catalogue.mjs";
+import { defaultAvatar, eyes, faces, facialHair, glasses, hair, hairColours, mouths, outfits, outfitColours, skins } from "./catalogue.mjs";
 import { backgroundArt, backgrounds } from "./backgrounds.mjs";
 import { foregrounds, headwear, headwearColours, shirtGraphics } from "./accessories.mjs";
+import { animeEyes, animeFaces, animeHair, animeMouths, animeOutfits } from "./anime.mjs";
 
 const ink = "#2c2135";
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -10,14 +11,15 @@ function outline(art, width = 1.6) {
   return `<g color="${ink}" fill="none" stroke="${ink}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${art}</g>`;
 }
 
-function facePath(face, sex) {
+function facePath(face, sex, anime = false) {
+  if (anime) return animeFaces[face][sex];
   return sex === "male" ? faces[face].maleArt : faces[face].art;
 }
 
-function hatFit(face, sex) {
+function hatFit(face, sex, anime) {
   // Scale around the brim so the crown adapts without moving the forehead seam.
   const { crown, halfWidth } = faces[face].hatFit[sex === "male" ? "male" : "female"];
-  const width = halfWidth / 80;
+  const width = (halfWidth / 80) * (anime ? 1.08 : 1);
   const height = 1 + (81 - crown) / 135;
   return `translate(200 138) scale(${width} ${height}) translate(-200 -138)`;
 }
@@ -32,11 +34,11 @@ function head(path, skin) {
     <path d="${path}" fill="${skin.fill}"/>`;
 }
 
-function hairLayer(path, colour) {
-  return path ? outline(`<path d="${path}" fill="${colour}"/>`) : "";
+function hairLayer(path, colour, anime = false) {
+  return path ? outline(`<path d="${path}" fill="${colour}"/>`, anime ? 2.9 : 1.6) : "";
 }
 
-function fringe(style, colour, scalp, id) {
+function fringe(style, colour, scalp, id, anime = false) {
   if (style === hair.buzz) {
     return `<defs>
       <clipPath id="hairline-${id}"><path d="M0 0h400v163H277l-8-10-5-20c-16-12-38-17-64-17s-48 5-64 17l-5 20-8 10H0Z"/></clipPath>
@@ -50,35 +52,42 @@ function fringe(style, colour, scalp, id) {
     </g>`;
   }
   if (!style.front) return "";
-  return `${hairLayer(style.front, colour)}<path d="${style.detail}" fill="none" stroke="#fff" stroke-opacity=".23" stroke-width="2.6" stroke-linecap="round"/>`;
+  return `${hairLayer(style.front, colour, anime)}<path d="${style.detail}" fill="none" stroke="#fff" stroke-opacity="${anime ? ".45" : ".23"}" stroke-width="${anime ? 3.8 : 2.6}" stroke-linecap="round"/>`;
 }
 
 function beard(option, colour) {
   return outline(`<g fill="${colour}" color="${colour}">${option.art}</g>`);
 }
 
-function clothing(style, colour, skin, graphic) {
+function clothing(style, colour, skin, graphic, anime = false) {
   return outline(`<g style="--fabric:${colour}">
     <path fill="${skin.fill}" d="M170 239h60v33c0 9 6 13 13 17-8 13-23 22-43 22s-35-9-43-22c7-4 13-8 13-17Z"/>
     <path fill="${skin.shade}" stroke="none" d="M172 240h56v24c-10 8-23 13-36 13-7 0-13-1-21-3l1-7Z"/>
     <path fill="${colour}" d="M161 272c8 13 21 23 39 23s31-10 39-23l46 15c30 10 51 35 58 69l10 51H47l10-51c7-34 28-59 58-69Z"/>
     ${style.art}
     ${style.graphic ? shirtGraphics[graphic]?.art ?? shirtGraphics.hola.art : ""}
-  </g>`);
+  </g>`, anime ? 2.9 : 1.6);
 }
 
 function characterArt(avatar, id) {
+  const anime = avatar.style === "anime";
   const skin = skins[avatar.skin];
   const hairColour = hairColours[avatar.hairColour].fill;
-  const hairstyle = hair[avatar.hair];
-  const scalp = facePath(avatar.face, avatar.sex);
+  const hairstyle = (anime ? animeHair : hair)[avatar.hair];
+  const scalp = facePath(avatar.face, avatar.sex, anime);
+  const wornOutfit = avatar.style === "period" ? avatar.costume : avatar.outfit;
+  const garment = anime ? { art: animeOutfits[wornOutfit] } : outfits[wornOutfit];
   const hat = headwear[avatar.headwear];
   const wearsHat = Boolean(hat?.art);
   const tucksHair = wearsHat && !hat.open;
-  const fit = wearsHat ? hatFit(avatar.face, avatar.sex) : "";
+  const fit = wearsHat ? hatFit(avatar.face, avatar.sex, anime) : "";
   const showHair = art => tucksHair ? `<g clip-path="url(#hat-hair-${id})">${art}</g>` : art;
   const male = avatar.sex === "male";
-  const features = male ? {
+  const features = anime ? {
+    brows: `<path d="M137 147q23-12 43 1m40 0q20-13 43-1" stroke-width="${male ? 4.6 : 3.3}"/>`,
+    nose: '<path d="m199 188-6 14 10 2m6 0 2-3" stroke-width="2.2"/>',
+    cheeks: '<g fill="#e78492" opacity=".45"><ellipse cx="140" cy="199" rx="14" ry="6"/><ellipse cx="260" cy="199" rx="14" ry="6"/></g><path d="m133 201 4-5m4 6 4-5m110 4 4-5m4 6 4-5" fill="none" stroke="#d87889" stroke-width="1.3" opacity=".7"/>',
+  } : male ? {
     brows: '<path stroke-width="7" d="M142 150c10-4 24-5 39-1m38 0c15-4 29-3 39 1"/>',
     nose: '<path d="M198 176c-2 6-6 12-9 17-3 4-2 8 2 10 5 2 13 2 18 0 4-2 5-5 2-9"/><path d="M197 197q3-2 6 0" stroke-width="2.2"/>',
     cheeks: `<path d="M137 197q11 6 24 8c-4 6-20 6-24-8Zm126 0q-11 6-24 8c4 6 20 6 24-8Z" fill="${skin.shade}" opacity=".45"/>`,
@@ -94,17 +103,25 @@ function characterArt(avatar, id) {
   </clipPath></defs>` : "";
   const fittedHat = wearsHat ? `<g transform="${fit}">${hatArt(hat, avatar.headwearColour)}</g>` : "";
 
-  return `${hatClip}${showHair(hairLayer(hairstyle.back, hairColour))}
-    ${clothing(outfits[avatar.outfit], outfitColours[avatar.outfitColour].fill, skin, avatar.graphic)}
+  const animeShadePath = avatar.hair === "bald"
+    ? "M235 66h69v115c-10 41-38 67-74 85-21 11-39 12-57 5 32-3 55-19 76-47 36-50 25-111-14-158Z"
+    : "M98 68h206v113c-10 41-38 67-74 85-21 11-39 12-57 5 32-3 55-19 76-47 20-28 29-66 11-99-24-7-56-15-72-41-13 37-49 51-90 62Z";
+  const celShading = anime ? `<defs><clipPath id="face-shade-${id}"><path d="${scalp}"/></clipPath></defs>
+    <g clip-path="url(#face-shade-${id})"><path fill="${skin.shade}" opacity=".48" d="${animeShadePath}"/></g>
+    <path d="${scalp}" fill="none" stroke="${ink}" stroke-width="2.6"/>` : "";
+
+  return `${hatClip}${showHair(hairLayer(hairstyle.back, hairColour, anime))}
+    ${clothing(garment, outfitColours[avatar.outfitColour].fill, skin, avatar.graphic, anime)}
     ${head(scalp, skin)}
+    ${celShading}
     ${features.cheeks}
     ${male && facialHairStyle?.art ? beard(facialHairStyle, hairColour) : ""}
     ${outline(`<g stroke="${hairColour}">${features.brows}</g>
-      ${eyes[avatar.eyes].art}
+      ${anime ? animeEyes[avatar.eyes] : eyes[avatar.eyes].art}
       <g stroke="${skin.shade}">${features.nose}</g>
-      ${mouths[avatar.mouth].art}`, 2.9)}
+      ${anime ? animeMouths[avatar.mouth] : mouths[avatar.mouth].art}`, anime ? 2.4 : 2.9)}
     ${outline(glasses[avatar.glasses].art, 4)}
-    ${showHair(fringe(hairstyle, hairColour, scalp, id))}
+    ${showHair(fringe(hairstyle, hairColour, scalp, id, anime))}
     <g stroke-linecap="round" stroke-linejoin="round">${fittedHat}${foregrounds[avatar.foreground]?.art || ""}</g>`;
 }
 
@@ -128,29 +145,37 @@ export function portraitSvg(avatar, shape, id = "avatar-preview") {
 export function thumbnailSvg(group, option, avatar) {
   const skin = skins.honey;
   const hairColour = hairColours.plum.fill;
+  const anime = avatar.style === "anime";
   let viewBox;
   let art;
 
   switch (group) {
+    case "style":
+      viewBox = "44 13 312 392";
+      art = characterArt({ ...defaultAvatar, style: option, hair: option === "period" ? "tudorBraids" : "bob", glasses: "none" }, `style-thumb-${option}`);
+      break;
     case "face":
       viewBox = "86 58 228 234";
-      art = `${head(facePath(option, avatar.sex), skin)}<g fill="${ink}"><circle cx="169" cy="169" r="5"/><circle cx="231" cy="169" r="5"/></g>${outline(mouths.smile.art)}`;
+      art = `${head(facePath(option, avatar.sex, anime && Boolean(animeFaces[option])), skin)}<g fill="${ink}"><circle cx="169" cy="169" r="5"/><circle cx="231" cy="169" r="5"/></g>${outline(mouths.smile.art)}`;
       break;
-    case "hair":
+    case "hair": {
+      const style = (anime && animeHair[option]) || hair[option];
+      const scalp = facePath("oval", avatar.sex, anime);
       viewBox = "76 0 248 310";
-      art = `${hairLayer(hair[option].back, hairColour)}${head(faces.oval.art, skin)}${fringe(hair[option], hairColour, faces.oval.art, "thumb-buzz")}`;
+      art = `${hairLayer(style.back, hairColour, anime)}${head(scalp, skin)}${fringe(style, hairColour, scalp, "thumb-buzz", anime)}`;
       break;
+    }
     case "facialHair":
       viewBox = "113 183 174 117";
       art = `${head(faces.oval.maleArt, skin)}${beard(facialHair[option], hairColour)}${outline(mouths.neutral.art, 2.9)}`;
       break;
     case "eyes":
       viewBox = "130 143 140 56";
-      art = outline(eyes[option].art);
+      art = outline(anime ? animeEyes[option] : eyes[option].art, anime ? 2.4 : 1.6);
       break;
     case "mouth":
       viewBox = "161 202 78 55";
-      art = outline(mouths[option].art, 2.9);
+      art = outline(anime ? animeMouths[option] : mouths[option].art, anime ? 2.4 : 2.9);
       break;
     case "glasses":
       viewBox = "112 141 176 64";
@@ -159,8 +184,9 @@ export function thumbnailSvg(group, option, avatar) {
         : outline(glasses[option].art, 4.5);
       break;
     case "outfit":
+    case "costume":
       viewBox = "45 253 310 150";
-      art = clothing(outfits[option], outfitColours.teal.fill, skin, avatar.graphic);
+      art = clothing(group === "outfit" && anime && animeOutfits[option] ? { art: animeOutfits[option] } : outfits[option], outfitColours.teal.fill, skin, avatar.graphic, anime);
       break;
     case "graphic":
       viewBox = "153 337 94 58";

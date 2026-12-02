@@ -8,7 +8,9 @@ Open **Describe your avatar** to apply catalogue choices from a short descriptio
 
 Find hats under **Hair → Headwear** and props under **Outfit → Foreground**. Headwear adapts to the selected face shape and shares eight colour options. The torso reaches the bottom of the square frame. Circular exports crop the same composition.
 
-Choose a period costume under **Outfit** to see its matching hairstyles under **Hair**. Returning to everyday clothing restores your everyday hairstyle. Graphic T-shirts and hoodies have a separate **Shirt graphic** picker. Find **Christmas village** under **Background**.
+Choose **Everyday**, **Period costumes**, or **Anime** under **Style**. Each period costume has matching hairstyles. Anime has its own face, eye, expression, hair and clothing artwork. Graphic T-shirts and hoodies in Everyday have a separate **Shirt graphic** picker. Find **Christmas village** under **Background**.
+
+**Share link** copies a URL that opens the same editable avatar and export shape. It stores catalogue choices in the URL fragment. The typed description is excluded.
 
 ## Run locally
 
@@ -30,8 +32,10 @@ Set your static host's publish directory to `dist`, or copy the contents of `dis
 - `dist/backgrounds.mjs` contains the background presets, illustrated scenes and landmarks.
 - `dist/accessories.mjs` contains the illustrated hats and foreground props.
 - `dist/periods.mjs` contains the period looks and their matching hairstyles.
+- `dist/anime.mjs` contains the original artwork for the Anime pack.
 - `dist/illustration.mjs` assembles one SVG for both preview and export and draws the option thumbnails.
 - `dist/editor.mjs` holds the selections in memory, handles the controls and exports the portrait.
 - `dist/description.mjs` matches common phrases to catalogue choices.
+- `dist/share.mjs` saves and restores selections in share links.
 
 An avatar is represented by part IDs and colour IDs. That gives a future style pack a common set of choices to redraw, and gives future on-device photo matching a set of choices to suggest. This version is a manual editor. It makes no external network requests and does not collect photos, analytics or user data.

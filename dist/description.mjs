@@ -1,6 +1,6 @@
-import { hairstylesFor, outfits, sections } from "./catalogue.mjs";
+import { availableParts, choiceGroups, outfits } from "./catalogue.mjs";
 
-const catalogues = Object.fromEntries(sections.flatMap(section => section.groups.map(group => [group.key, group.options])));
+const catalogues = Object.fromEntries(choiceGroups.map(group => [group.key, group.options]));
 const phrases = new Map();
 const attributes = new Map();
 const clauses = /([,.;:!?\n]+|\b(?:and|but|then|with|wearing)\b)/i;
@@ -24,6 +24,7 @@ function addOptions(group, aliases, qualify = label => [label]) {
 }
 
 addOptions("sex", { female: ["woman"], male: ["man"] });
+addOptions("style", { everyday: ["everyday style"], period: ["period style"], anime: ["anime style", "anime inspired", "manga style"] });
 addOptions("face", {}, label => [`${label} face`, `${label} shaped face`, `face shape ${label}`, `face ${label}`]);
 addOptions("hair", {
   bob: ["bob", "bob haircut", "side swept hair"],
@@ -53,8 +54,9 @@ addOptions("mouth", {
 });
 addOptions("outfit", {
   jacket: ["blazer"], tee: ["tee", "tee shirt", "tshirt"], hoodie: ["hooded sweatshirt", "hooded jumper"], collared: ["button up shirt", "button down shirt", "shirt"],
-  graphicTee: ["graphic tee", "printed shirt"], graphicHoodie: ["printed hoodie"], mod: ["1960s", "60s", "sixties", "mod"], deco: ["art deco", "1920s"],
+  graphicTee: ["graphic tee", "printed shirt"], graphicHoodie: ["printed hoodie"],
 }, label => [label, `${label} outfit`, `${label} costume`]);
+addOptions("costume", { mod: ["1960s", "60s", "sixties", "mod"], deco: ["art deco", "1920s"] }, label => [label, `${label} outfit`, `${label} costume`]);
 addOptions("graphic", { hola: ["hola graphic"], hello: ["hello graphic"], orbit: ["planet badge"] });
 addOptions("foreground", { laptop: ["computer", "notebook computer"], mug: ["mug", "coffee cup", "cup of coffee"], book: ["book"], mic: ["mic", "podcast microphone"] });
 addOptions("background", {
@@ -67,7 +69,7 @@ addOptions("background", {
   return ["Lavender", "Mint", "Peach", "clear", "dotted"].includes(label) ? qualified : [label, ...qualified];
 });
 
-const garmentGroups = { hair: "hairColour", headwear: "headwearColour", outfit: "outfitColour" };
+const garmentGroups = { hair: "hairColour", headwear: "headwearColour", outfit: "outfitColour", costume: "outfitColour" };
 const contextWords = {
   hair: ["hair", "haired", "hairstyle", "haircut"], headwear: ["hat", "headwear"], outfit: ["outfit", "clothing", "clothes"],
   skin: ["skin tone", "skin", "complexion"], background: ["background", "backdrop"],
@@ -203,15 +205,31 @@ export function matchDescription(description, currentAvatar) {
   }
   if (selected.headwear === "santa" && currentAvatar.headwear === "none" && !selected.headwearColour) selected.headwearColour = "cherry";
 
-  const outfit = selected.outfit ?? currentAvatar.outfit;
-  if (selected.hair && !hairstylesFor(outfit).includes(selected.hair)) {
-    const suitableOutfit = Object.values(outfits).find(style => style.hairstyles?.includes(selected.hair));
-    notes.push(`${catalogues.hair[selected.hair].label} is available with ${suitableOutfit?.label ?? "everyday clothing"}.`);
+  if (selected.costume && selected.style && selected.style !== "period") {
+    delete selected.costume;
+    notes.push("Choose the Period costumes style to apply a costume.");
+  } else if (selected.costume) {
+    selected.style = "period";
+  }
+
+  const next = { ...currentAvatar, ...selected };
+  const available = availableParts(next);
+  if (selected.hair && !available.hair.includes(selected.hair)) {
+    const costume = Object.values(catalogues.costume).find(item => item.hairstyles.includes(selected.hair));
+    notes.push(`${catalogues.hair[selected.hair].label} is available with ${costume?.label ?? "the Everyday style"}.`);
     delete selected.hair;
   }
-  if (selected.graphic && !outfits[outfit].graphic) {
-    if (outfit === "tee" || outfit === "hoodie") {
-      selected.outfit = outfit === "tee" ? "graphicTee" : "graphicHoodie";
+  if (selected.face && !available.face.includes(selected.face)) {
+    notes.push(`${catalogues.face[selected.face].label} face is unavailable in the Anime pack.`);
+    delete selected.face;
+  }
+  if (selected.outfit && (next.style === "period" || !available.outfit.includes(selected.outfit))) {
+    notes.push(`${outfits[selected.outfit].label} is unavailable in the selected style pack.`);
+    delete selected.outfit;
+  }
+  if (selected.graphic && (next.style !== "everyday" || !outfits[next.outfit].graphic)) {
+    if (next.style === "everyday" && ["tee", "hoodie"].includes(next.outfit)) {
+      selected.outfit = next.outfit === "tee" ? "graphicTee" : "graphicHoodie";
     } else {
       delete selected.graphic;
       notes.push("Choose a Graphic T-shirt or Graphic hoodie to apply a shirt graphic.");
