@@ -1,4 +1,5 @@
 import { backgroundCategories, backgrounds } from "./backgrounds.mjs";
+import { foregrounds, headwear } from "./accessories.mjs";
 
 // Option IDs describe traits so future style packs can redraw the same choices.
 export const sexes = {
@@ -9,8 +10,8 @@ export const sexes = {
 export const faces = {
   oval: {
     label: "Oval",
-    art: "M200 81C153 81 124 111 124 151v32c0 45 34 79 76 79s76-34 76-79v-32c0-40-29-70-76-70Z",
-    maleArt: "M200 74c-51 0-81 30-81 78v36c0 24 8 43 28 62 13 12 28 18 43 19h20c15-1 30-7 43-19 20-19 28-38 28-62v-36c0-48-30-78-81-78Z",
+    art: "M200 81c-49 0-77 29-77 73v24c0 47 32 83 77 83s77-36 77-83v-24c0-44-28-73-77-73Z",
+    maleArt: "M200 74c-50 0-81 30-81 77v30c0 26 9 49 25 64 14 14 32 22 56 22s42-8 56-22c16-15 25-38 25-64v-30c0-47-31-77-81-77Z",
   },
   round: {
     label: "Round",
@@ -19,13 +20,13 @@ export const faces = {
   },
   square: {
     label: "Square",
-    art: "M200 82c-49 0-78 26-78 71v51c0 30 19 54 50 57h56c31-3 50-27 50-57v-51c0-45-29-71-78-71Z",
-    maleArt: "M200 78c-52 0-83 28-83 73l2 59c1 12 6 23 15 31l21 19c7 6 17 10 28 10h34c11 0 21-4 28-10l21-19c9-8 14-19 15-31l2-59c0-45-31-73-83-73Z",
+    art: "M200 82c-48 0-78 25-78 70v47c0 37 22 61 59 63h38c37-2 59-26 59-63v-47c0-45-30-70-78-70Z",
+    maleArt: "M200 78c-51 0-82 26-82 73v48c0 21 7 37 21 50 13 12 28 19 50 20h22c22-1 37-8 50-20 14-13 21-29 21-50v-48c0-47-31-73-82-73Z",
   },
   heart: {
     label: "Heart",
-    art: "M200 79c-54 0-87 33-87 80 0 36 18 54 44 68l24 25c6 7 13 12 19 12s13-5 19-12l24-25c26-14 44-32 44-68 0-47-33-80-87-80Z",
-    maleArt: "M200 74c-55 0-88 32-88 80v15c0 31 18 54 46 70l24 23c6 6 12 8 18 8s12-2 18-8l24-23c28-16 46-39 46-70v-15c0-48-33-80-88-80Z",
+    art: "M200 79c-52 0-85 30-85 78 0 36 15 58 42 79 17 13 28 27 43 27s26-14 43-27c27-21 42-43 42-79 0-48-33-78-85-78Z",
+    maleArt: "M200 74c-53 0-87 32-87 78 0 42 16 64 42 84 17 13 27 32 45 32s28-19 45-32c26-20 42-42 42-84 0-46-34-78-87-78Z",
   },
   long: {
     label: "Long",
@@ -34,8 +35,8 @@ export const faces = {
   },
   diamond: {
     label: "Diamond",
-    art: "M200 76c-43 0-66 30-74 65-2 10-7 22-15 34-5 9-3 17 4 26 11 13 24 23 39 32l31 31c5 6 11 9 15 9s10-3 15-9l31-31c15-9 28-19 39-32 7-9 9-17 4-26-8-12-13-24-15-34-8-35-31-65-74-65Z",
-    maleArt: "M200 74c-44 0-68 28-75 66-2 12-8 25-17 38-5 9-4 16 4 26 12 16 28 27 42 36l31 30c5 4 11 6 15 6s10-2 15-6l31-30c14-9 30-20 42-36 8-10 9-17 4-26-9-13-15-26-17-38-7-38-31-66-75-66Z",
+    art: "M200 76c-43 0-68 29-75 69-4 22-15 30-15 43 0 23 28 38 51 56 15 12 26 27 39 27s24-15 39-27c23-18 51-33 51-56 0-13-11-21-15-43-7-40-32-69-75-69Z",
+    maleArt: "M200 73c-46 0-71 28-77 67-4 23-15 35-15 48 0 25 28 41 50 59 15 12 27 28 42 28s27-16 42-28c22-18 50-34 50-59 0-13-11-25-15-48-6-39-31-67-77-67Z",
   },
 };
 
@@ -80,11 +81,7 @@ export const hair = {
     front: "M117 175c-9-19-13-37-11-52 1-25 12-47 32-60 16-10 37-16 62-16 30 0 56 9 72 25 19 17 26 40 22 64-2 16-7 29-13 39l-10-2-3-23c-13-6-22-20-25-39-14 7-34 11-51 11s-38-4-52-11c-2 14-6 25-12 36l-3 24Z",
     detail: "M127 112c7-23 29-40 53-45m39-1c18 3 33 11 42 22",
   },
-  buzz: {
-    label: "Buzz cut",
-    front: "M118 172c-9-18-14-36-10-56 8-44 45-73 92-73s84 29 92 73c4 20-1 38-10 56l-9-4-2-33c-24-7-43-20-62-35-22 19-48 28-80 31l-2 37Z",
-    detail: "m132 102 3-5m8-8 4-4m10-7 5-3m10-4 6-2m11-1 6-1m12 0 6 1m11 1 5 2m11 4 5 3m10 6 4 4m7 8 3 5",
-  },
+  buzz: { label: "Buzz cut" },
   sidePart: {
     label: "Side part",
     front: "M114 171c-8-21-12-41-9-60 3-20 12-34 27-44-2-11 0-23 8-33 14 12 38 13 64 9 41-7 71 6 84 30 17 13 18 55-7 98l-9-5 1-33c-18-8-31-19-37-36-28 28-63 39-106 32l-4 37Z",
@@ -130,8 +127,8 @@ export const facialHair = {
 export const eyes = {
   bright: {
     label: "Bright",
-    art: `<path fill="#fff8ef" d="M144 172c7-10 24-14 38-4-3 9-11 14-20 14-8 0-14-4-18-10Zm74-4c14-10 31-6 38 4-4 6-10 10-18 10-9 0-17-5-20-14Z"/>
-      <ellipse cx="165" cy="171" rx="6.8" ry="8" fill="currentColor" stroke="none"/><ellipse cx="235" cy="171" rx="6.8" ry="8" fill="currentColor" stroke="none"/>`,
+    art: `<g fill="currentColor" stroke="none"><ellipse cx="164" cy="173" rx="8.4" ry="9.2"/><ellipse cx="236" cy="173" rx="8.4" ry="9.2"/></g>
+      <path d="M162 170h.1m72 0h.1" stroke="#fff8ef" stroke-width="2.6"/>`,
   },
   happy: { label: "Happy", art: `<path d="M146 174c10-16 26-16 36-2m36 0c10-14 26-14 36 2M147 169l-4-4m110 4 4-4"/>` },
   calm: {
@@ -147,10 +144,12 @@ export const eyes = {
 };
 
 export const mouths = {
-  grin: { label: "Grin", art: `<path fill="#fff8ef" d="M177 222c14 4 32 4 46 0-3 13-11 20-23 20s-20-7-23-20Z"/><path d="M183 233c11 2 23 2 34 0" stroke-width="1.5" opacity=".35"/>` },
+  grin: { label: "Grin", art: `<path fill="#613a44" stroke="none" d="M174 221c4-2 10 1 26 1s22-3 26-1c0 14-10 24-26 24s-26-10-26-24Z"/>
+    <path fill="#fff5e9" stroke="none" d="M177 222q23 4 46 0-1 5-5 8h-36q-4-3-5-8Z"/><path fill="#dc8292" stroke="none" d="M188 239q12-7 24 0-5 4-12 4t-12-4Z"/>` },
   smile: { label: "Smile", art: `<path d="M181 224c8 13 29 14 39 0m-24 12h8"/><path d="m178 224 5-3m34 0 5 3" stroke-width="1.8"/>` },
   neutral: { label: "Neutral", art: `<path d="M185 228c10-3 20-3 30 0m-20 8h10"/>` },
   surprised: { label: "Surprised", art: `<path fill="#5c303d" d="M191 228c0-5 4-9 9-9s9 4 9 9-4 10-9 10-9-5-9-10Z"/><path d="M196 234c2-2 6-2 8 0" stroke="#ec9b9c" stroke-width="2.2"/>` },
+  smirk: { label: "Smirk", art: `<path d="M180 227c10 5 28 5 40-5m-4 0q4-3 7 0"/><path d="M198 238q6 0 9-2" opacity=".48"/>` },
 };
 
 export const glasses = {
@@ -171,15 +170,15 @@ export const outfitColours = {
 export const outfits = {
   jacket: {
     label: "Jacket",
-    art: `<path fill="#fcdfb1" d="M153 276c11 19 28 30 47 30s36-11 47-30l18 22-17 73h-96l-17-73Z"/>
-      <path d="M150 279c9 23 22 52 29 91m71-91c-9 23-22 52-29 91" stroke-width="3"/>
-      <path fill="var(--fabric)" d="m153 275-25 12-10 34 21-3-11 22 38 29h13c-5-37-15-67-26-94Zm94 0 25 12 10 34-21-3 11 22-38 29h-13c5-37 15-67 26-94Z"/>
+    art: `<path fill="#fcdfb1" d="M153 276c11 19 28 30 47 30s36-11 47-30l18 22-13 108H148l-13-108Z"/>
+      <path d="M150 279c13 33 26 74 31 127m69-127c-13 33-26 74-31 127" stroke-width="2.6"/>
+      <path fill="var(--fabric)" d="m153 275-25 12-10 34 21-3-11 22 42 66h11c-4-50-16-93-28-131Zm94 0 25 12 10 34-21-3 11 22-42 66h-11c4-50 16-93 28-131Z"/>
       <path d="m276 345 16-5m-168 5-16-5" opacity=".45"/>`,
   },
   tee: {
     label: "T-shirt",
     art: `<path fill="var(--fabric)" d="M163 277c9 18 22 27 37 27s28-9 37-27l12 4c-9 23-27 36-49 36s-40-13-49-36Z"/>
-      <path d="m111 331 5 38m173-38-5 38" opacity=".45"/>`,
+      <path d="m111 331 9 76m169-76-9 76" opacity=".45"/>`,
   },
   hoodie: {
     label: "Hoodie",
@@ -188,8 +187,8 @@ export const outfits = {
   },
   collared: {
     label: "Collared shirt",
-    art: `<path d="M200 313v57"/><path fill="var(--fabric)" d="m161 271-22 13 16 42 29-22Zm78 0 22 13-16 42-29-22Z"/>
-      <circle cx="209" cy="337" r="2"/><circle cx="209" cy="353" r="2"/>`,
+    art: `<path d="M200 313v93"/><path fill="var(--fabric)" d="m161 271-22 13 16 42 29-22Zm78 0 22 13-16 42-29-22Z"/>
+      <circle cx="209" cy="337" r="2"/><circle cx="209" cy="357" r="2"/><circle cx="209" cy="377" r="2"/>`,
   },
 };
 
@@ -200,11 +199,13 @@ export const defaultAvatar = Object.freeze({
   hair: "bob",
   hairColour: "plum",
   facialHair: "none",
+  headwear: "none",
   eyes: "bright",
   mouth: "grin",
   glasses: "round",
   outfit: "jacket",
   outfitColour: "teal",
+  foreground: "none",
   background: "transparent",
 });
 
@@ -223,6 +224,7 @@ export const sections = [
       { key: "hair", label: "Hairstyle", options: hair },
       { key: "hairColour", label: "Hair colour", options: hairColours, swatches: true },
       { key: "facialHair", label: "Facial hair", options: facialHair },
+      { key: "headwear", label: "Headwear", options: headwear },
     ],
   },
   {
@@ -235,7 +237,11 @@ export const sections = [
   },
   {
     key: "outfit", label: "Outfit", icon: "m7 4-5 3 2 5 3-1v9h10v-9l3 1 2-5-5-3a5 5 0 0 1-10 0Z",
-    groups: [{ key: "outfit", label: "Clothing", options: outfits }, { key: "outfitColour", label: "Clothing colour", options: outfitColours, swatches: true }],
+    groups: [
+      { key: "outfit", label: "Clothing", options: outfits },
+      { key: "outfitColour", label: "Clothing colour", options: outfitColours, swatches: true },
+      { key: "foreground", label: "Foreground", options: foregrounds },
+    ],
   },
   {
     key: "background", label: "Background", icon: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm-2 12 6-6 5 5 2-2 5 5m-5-10h.01",

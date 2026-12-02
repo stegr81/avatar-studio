@@ -4,6 +4,8 @@ Build an illustrated avatar from an original set of mix-and-match parts. Both Fe
 
 Choose from six face shapes. On narrow screens, a compact live preview stays in view as you edit below the main preview.
 
+Find hats under **Hair → Headwear** and props under **Outfit → Foreground**. The torso reaches the bottom of the square frame. Circular exports crop the same composition.
+
 ## Run locally
 
 From the repository root, run:
@@ -22,6 +24,7 @@ Set your static host's publish directory to `dist`, or copy the contents of `dis
 
 - `dist/catalogue.mjs` defines the part choices, artwork and palettes.
 - `dist/backgrounds.mjs` contains the background presets, illustrated scenes and landmarks.
+- `dist/accessories.mjs` contains the illustrated hats and foreground props.
 - `dist/illustration.mjs` assembles one SVG for both preview and export and draws the option thumbnails.
 - `dist/editor.mjs` holds the selections in memory, handles the controls and exports the portrait.
 

@@ -142,7 +142,7 @@ shapes.addEventListener("change", ({ target }) => {
 });
 
 randomise.addEventListener("click", () => {
-  const fixed = ["sex", "background"];
+  const fixed = ["sex", "background", "headwear", "foreground"];
   if (avatar.sex !== "male") fixed.push("facialHair");
   const selections = groups.filter(({ key }) => !fixed.includes(key)).map(({ key, options }) => {
     const ids = Object.keys(options);
