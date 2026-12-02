@@ -2,6 +2,8 @@
 
 Build an illustrated avatar from an original set of mix-and-match parts. Both Female and Male avatars share the hairstyle catalogue. Male avatars also have facial hair options that follow the selected hair colour. Choose a transparent, solid, patterned or illustrated background, then download a square or circular 1024 × 1024 PNG. Circular exports have transparent corners. The editor runs in the browser and all artwork is bundled locally.
 
+Choose from six face shapes. On narrow screens, a compact live preview stays in view as you edit below the main preview.
+
 ## Run locally
 
 From the repository root, run:

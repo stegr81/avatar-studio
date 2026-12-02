@@ -41,31 +41,37 @@ function characterArt(avatar) {
   const hairColour = hairColours[avatar.hairColour].fill;
   const hairstyle = hair[avatar.hair];
   const male = avatar.sex === "male";
-  const brows = male
-    ? '<path stroke-width="5.8" d="M145 150q16-6 34-2m42 0q18-4 34 2"/>'
-    : '<path stroke-width="4.6" d="M146 150c10-7 24-7 32-3m44 0c8-4 22-4 32 3"/>';
+  const features = male ? {
+    brows: '<path stroke-width="7" d="M142 149c10-4 24-5 39-1m38 0c15-4 29-3 39 1"/>',
+    nose: '<path d="M198 176c-2 6-6 12-9 17-3 4-2 8 2 10 5 2 13 2 18 0 4-2 5-5 2-9"/><path d="M197 197q3-2 6 0" stroke-width="2.2"/>',
+    cheeks: `<path d="M137 199q9 7 23 9m80 0q14-2 23-9" fill="none" stroke="${skin.shade}" stroke-width="3" stroke-linecap="round" opacity=".65"/>`,
+  } : {
+    brows: '<path stroke-width="4.6" d="M146 150c10-7 24-7 32-3m44 0c8-4 22-4 32 3"/>',
+    nose: '<path d="M199 178c-3 9-7 16-9 23-1 5 5 8 10 8 3 0 6-1 8-3"/>',
+    cheeks: '<g fill="#e38082" opacity=".40"><ellipse cx="148" cy="201" rx="12" ry="6"/><ellipse cx="252" cy="201" rx="12" ry="6"/></g>',
+  };
   const facialHairStyle = facialHair[avatar.facialHair];
 
   return `${hairLayer(hairstyle.back, hairColour)}
     ${clothing(outfits[avatar.outfit], outfitColours[avatar.outfitColour].fill, skin)}
     ${head(faces[avatar.face], skin, male)}
-    <g fill="#e38082" opacity=".40"><ellipse cx="148" cy="201" rx="12" ry="6"/><ellipse cx="252" cy="201" rx="12" ry="6"/></g>
+    ${features.cheeks}
     ${male && facialHairStyle?.art ? beard(facialHairStyle, hairColour) : ""}
-    ${outline(`<g stroke="${hairColour}">${brows}</g>
+    ${outline(`<g stroke="${hairColour}">${features.brows}</g>
       ${eyes[avatar.eyes].art}
-      <path d="M199 178c-3 9-7 16-9 23-1 5 5 8 10 8 3 0 6-1 8-3" stroke="${skin.shade}"/>
+      <g stroke="${skin.shade}">${features.nose}</g>
       ${mouths[avatar.mouth].art}`, 2.9)}
     ${outline(glasses[avatar.glasses].art, 4.5)}
     ${fringe(hairstyle, hairColour)}`;
 }
 
-export function portraitSvg(avatar, shape) {
+export function portraitSvg(avatar, shape, id = "avatar-preview") {
   const circle = shape === "circle";
-  const background = backgroundArt(avatar.background, "avatar-preview");
+  const background = backgroundArt(avatar.background, id);
   const character = characterArt(avatar);
   const composition = circle
-    ? `<defs><clipPath id="avatar-circle"><circle cx="200" cy="200" r="200"/></clipPath></defs>
-      <g clip-path="url(#avatar-circle)">
+    ? `<defs><clipPath id="circle-${id}"><circle cx="200" cy="200" r="200"/></clipPath></defs>
+      <g clip-path="url(#circle-${id})">
         ${background}
         <g transform="translate(200 200) scale(.87) translate(-200 -200)">${character}</g>
       </g>`
@@ -84,7 +90,7 @@ export function thumbnailSvg(group, option, sex) {
 
   switch (group) {
     case "face":
-      viewBox = "86 65 228 216";
+      viewBox = "86 58 228 234";
       art = `${head(faces[option], skin, sex === "male")}<g fill="${ink}"><circle cx="169" cy="169" r="5"/><circle cx="231" cy="169" r="5"/></g>${outline(mouths.smile.art)}`;
       break;
     case "hair":

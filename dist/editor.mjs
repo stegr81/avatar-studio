@@ -4,6 +4,8 @@ import { portraitSvg, thumbnailSvg } from "./illustration.mjs";
 const tabs = document.querySelector("#tabs");
 const panels = document.querySelector("#panels");
 const portrait = document.querySelector("#portrait");
+const compactPreview = document.querySelector("#compact-preview");
+const compactPortrait = document.querySelector("#compact-portrait");
 const randomise = document.querySelector("#randomise");
 const reset = document.querySelector("#reset");
 const shapes = document.querySelector("#export-shape");
@@ -14,21 +16,29 @@ const exportSize = 1024;
 let avatar = { ...defaultAvatar };
 let exportShape = "square";
 
+function renderCompactPortrait() {
+  if (!compactPreview.hidden) {
+    compactPortrait.innerHTML = portraitSvg(avatar, exportShape, "compact-preview");
+  }
+}
+
 function renderAvatar() {
   portrait.innerHTML = portraitSvg(avatar, exportShape);
+  renderCompactPortrait();
 }
 
 function renderChoices({ key, options, swatches, categories, textOnly }) {
   const choiceClass = textOnly ? "segment" : swatches ? "choice colour-choice" : "choice";
   const choices = Object.entries(options).map(([id, option]) => {
+    const inputId = `choice-${key}-${id}`;
     const artwork = textOnly ? "" : swatches
       ? `<span class="swatch" style="--swatch:${option.fill}" aria-hidden="true"></span>`
       : `<span class="option-art">${thumbnailSvg(key, id, avatar.sex)}</span>`;
     const textClass = swatches ? "visually-hidden" : "option-name";
     const title = swatches ? ` title="${option.label}"` : "";
 
-    return `<label class="${choiceClass}"${title}>
-      <input class="visually-hidden" type="radio" name="${key}" value="${id}">
+    return `<label class="${choiceClass}" for="${inputId}"${title}>
+      <input class="visually-hidden" type="radio" id="${inputId}" name="${key}" value="${id}">
       ${artwork}<span class="${textClass}">${option.label}</span>
     </label>`;
   }).join("");
@@ -200,6 +210,21 @@ download.addEventListener("click", async () => {
 renderEditor();
 selectTab(tabs.firstElementChild);
 applyAvatar(avatar);
+
+const stackedLayout = window.matchMedia("(max-width: 51.999rem)");
+let mainPortraitVisible = true;
+function updateCompactPreview() {
+  compactPreview.hidden = !stackedLayout.matches || mainPortraitVisible;
+  renderCompactPortrait();
+}
+
+const previewObserver = new IntersectionObserver(([entry]) => {
+  mainPortraitVisible = entry.intersectionRatio >= .25;
+  updateCompactPreview();
+}, { threshold: .25 });
+previewObserver.observe(portrait);
+stackedLayout.addEventListener("change", updateCompactPreview);
+
 randomise.disabled = false;
 reset.disabled = false;
 shapes.disabled = false;
