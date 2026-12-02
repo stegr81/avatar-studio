@@ -19,7 +19,7 @@ button { font: inherit; }
 button:not(:disabled) { cursor: pointer; }
 button:focus-visible,
 .choice:has(input:focus-visible),
-.shape-choice:has(input:focus-visible) {
+.segment:has(input:focus-visible) {
   outline: 2px solid var(--accent-dark);
   outline-offset: 3px;
 }
@@ -162,7 +162,7 @@ button:focus-visible,
   margin-block-start: 1rem;
 }
 
-.shape-picker {
+.segmented-control {
   display: inline-flex;
   gap: .2rem;
   min-inline-size: 0;
@@ -173,7 +173,7 @@ button:focus-visible,
   background: #f7f4fb;
 }
 
-.shape-choice {
+.segment {
   display: inline-flex;
   align-items: center;
   gap: .35rem;
@@ -187,7 +187,7 @@ button:focus-visible,
   font-weight: 650;
 }
 
-.shape-choice:has(input:checked) {
+.segment:has(input:checked) {
   border-color: #e7dcf9;
   background: #fff;
   color: var(--accent-dark);
@@ -327,8 +327,7 @@ button:focus-visible,
 
 @media (min-width: 52rem) {
   .preview-card { position: sticky; top: 1rem; align-self: start; }
-  #panel-face .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #panel-face .option-art { height: 4.2rem; }
+  #group-face .option-art { height: 3.6rem; }
 }
 
 @media (max-width: 51.999rem) {

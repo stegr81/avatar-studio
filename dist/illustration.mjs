@@ -1,4 +1,4 @@
-import { eyes, faces, glasses, hair, hairColours, mouths, outfits, outfitColours, skins } from "./catalogue.mjs";
+import { eyes, faces, facialHair, glasses, hair, hairColours, mouths, outfits, outfitColours, skins } from "./catalogue.mjs";
 import { backgroundArt, backgrounds } from "./backgrounds.mjs";
 
 const ink = "#2c2135";
@@ -8,10 +8,10 @@ function outline(art, width = 3.8) {
   return `<g color="${ink}" fill="none" stroke="${ink}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${art}</g>`;
 }
 
-function head(shape, skin) {
+function head(shape, skin, male) {
   return outline(`<path d="M127 168c-10-9-25-3-25 9 0 13 12 22 26 23m145-32c10-9 25-3 25 9 0 13-12 22-26 23" fill="${skin.fill}"/>
     <path d="M109 179c4-4 10-1 13 4m169-4c-4-4-10-1-13 4" stroke="${skin.shade}" stroke-width="2.5"/>
-    <path d="${shape.art}" fill="${skin.fill}"/>`);
+    <path d="${male ? shape.maleArt : shape.art}" fill="${skin.fill}"/>`);
 }
 
 function hairLayer(path, colour) {
@@ -19,7 +19,12 @@ function hairLayer(path, colour) {
 }
 
 function fringe(style, colour) {
+  if (!style.front) return "";
   return `${hairLayer(style.front, colour)}<path d="${style.detail}" fill="none" stroke="#fff" stroke-opacity=".23" stroke-width="2.6" stroke-linecap="round"/>`;
+}
+
+function beard(option, colour) {
+  return outline(`<g fill="${colour}" color="${colour}">${option.art}</g>`, 2.7);
 }
 
 function clothing(style, colour, skin) {
@@ -35,12 +40,18 @@ function characterArt(avatar) {
   const skin = skins[avatar.skin];
   const hairColour = hairColours[avatar.hairColour].fill;
   const hairstyle = hair[avatar.hair];
+  const male = avatar.sex === "male";
+  const brows = male
+    ? '<path stroke-width="5.8" d="M145 150q16-6 34-2m42 0q18-4 34 2"/>'
+    : '<path stroke-width="4.6" d="M146 150c10-7 24-7 32-3m44 0c8-4 22-4 32 3"/>';
+  const facialHairStyle = facialHair[avatar.facialHair];
 
   return `${hairLayer(hairstyle.back, hairColour)}
     ${clothing(outfits[avatar.outfit], outfitColours[avatar.outfitColour].fill, skin)}
-    ${head(faces[avatar.face], skin)}
+    ${head(faces[avatar.face], skin, male)}
     <g fill="#e38082" opacity=".40"><ellipse cx="148" cy="201" rx="12" ry="6"/><ellipse cx="252" cy="201" rx="12" ry="6"/></g>
-    ${outline(`<path stroke="${hairColour}" stroke-width="4.6" d="M146 150c10-7 24-7 32-3m44 0c8-4 22-4 32 3"/>
+    ${male && facialHairStyle?.art ? beard(facialHairStyle, hairColour) : ""}
+    ${outline(`<g stroke="${hairColour}">${brows}</g>
       ${eyes[avatar.eyes].art}
       <path d="M199 178c-3 9-7 16-9 23-1 5 5 8 10 8 3 0 6-1 8-3" stroke="${skin.shade}"/>
       ${mouths[avatar.mouth].art}`, 2.9)}
@@ -65,7 +76,7 @@ export function portraitSvg(avatar, shape) {
   </svg>`;
 }
 
-export function thumbnailSvg(group, option) {
+export function thumbnailSvg(group, option, sex) {
   const skin = skins.honey;
   const hairColour = hairColours.plum.fill;
   let viewBox;
@@ -74,11 +85,15 @@ export function thumbnailSvg(group, option) {
   switch (group) {
     case "face":
       viewBox = "86 65 228 216";
-      art = `${head(faces[option], skin)}<g fill="${ink}"><circle cx="169" cy="169" r="5"/><circle cx="231" cy="169" r="5"/></g>${outline(mouths.smile.art)}`;
+      art = `${head(faces[option], skin, sex === "male")}<g fill="${ink}"><circle cx="169" cy="169" r="5"/><circle cx="231" cy="169" r="5"/></g>${outline(mouths.smile.art)}`;
       break;
     case "hair":
-      viewBox = "76 0 248 270";
+      viewBox = "76 0 248 310";
       art = `${hairLayer(hair[option].back, hairColour)}${head(faces.oval, skin)}${fringe(hair[option], hairColour)}`;
+      break;
+    case "facialHair":
+      viewBox = "113 183 174 117";
+      art = `${head(faces.oval, skin, true)}${beard(facialHair[option], hairColour)}${outline(mouths.neutral.art, 2.9)}`;
       break;
     case "eyes":
       viewBox = "130 143 140 56";

@@ -18,21 +18,22 @@ function renderAvatar() {
   portrait.innerHTML = portraitSvg(avatar, exportShape);
 }
 
-function renderChoices({ key, options, swatches, categories }) {
+function renderChoices({ key, options, swatches, categories, textOnly }) {
+  const choiceClass = textOnly ? "segment" : swatches ? "choice colour-choice" : "choice";
   const choices = Object.entries(options).map(([id, option]) => {
-    const artwork = swatches
+    const artwork = textOnly ? "" : swatches
       ? `<span class="swatch" style="--swatch:${option.fill}" aria-hidden="true"></span>`
-      : `<span class="option-art">${thumbnailSvg(key, id)}</span>`;
+      : `<span class="option-art">${thumbnailSvg(key, id, avatar.sex)}</span>`;
     const textClass = swatches ? "visually-hidden" : "option-name";
     const title = swatches ? ` title="${option.label}"` : "";
 
-    return `<label class="choice${swatches ? " colour-choice" : ""}"${title}>
+    return `<label class="${choiceClass}"${title}>
       <input class="visually-hidden" type="radio" name="${key}" value="${id}">
       ${artwork}<span class="${textClass}">${option.label}</span>
     </label>`;
   }).join("");
 
-  const className = swatches ? "swatches" : "options";
+  const className = textOnly ? "segmented-control" : swatches ? "swatches" : "options";
   return `<div class="${className}${categories ? " background-options" : ""}">${choices}</div>`;
 }
 
@@ -45,7 +46,7 @@ function renderGroup(group) {
       </div>`).join("")
     : renderChoices(group);
 
-  return `<fieldset class="group">
+  return `<fieldset class="group" id="group-${key}">
       <legend${categories ? ' class="visually-hidden"' : ""}>${label}${swatches ? ` <span class="colour-name" data-colour-for="${key}"></span>` : ""}</legend>
       ${choices}
     </fieldset>`;
@@ -75,12 +76,21 @@ function updateColourName({ key, options, swatches }) {
   }
 }
 
+function updateSexOptions() {
+  panels.querySelector("#group-facialHair").hidden = avatar.sex !== "male";
+  for (const choice of panels.querySelectorAll("#group-face .choice")) {
+    const id = choice.querySelector("input").value;
+    choice.querySelector(".option-art").innerHTML = thumbnailSvg("face", id, avatar.sex);
+  }
+}
+
 function applyAvatar(nextAvatar) {
   avatar = nextAvatar;
   for (const group of groups) {
     panels.querySelector(`input[name="${group.key}"][value="${avatar[group.key]}"]`).checked = true;
     updateColourName(group);
   }
+  updateSexOptions();
   renderAvatar();
 }
 
@@ -112,6 +122,7 @@ panels.addEventListener("change", ({ target }) => {
   if (!target.matches('input[type="radio"]')) return;
   avatar[target.name] = target.value;
   updateColourName(groups.find(group => group.key === target.name));
+  if (target.name === "sex") updateSexOptions();
   renderAvatar();
 });
 
@@ -121,7 +132,9 @@ shapes.addEventListener("change", ({ target }) => {
 });
 
 randomise.addEventListener("click", () => {
-  const selections = groups.filter(({ key }) => key !== "background").map(({ key, options }) => {
+  const fixed = ["sex", "background"];
+  if (avatar.sex !== "male") fixed.push("facialHair");
+  const selections = groups.filter(({ key }) => !fixed.includes(key)).map(({ key, options }) => {
     const ids = Object.keys(options);
     return [key, ids[Math.floor(Math.random() * ids.length)]];
   });

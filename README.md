@@ -1,6 +1,6 @@
 # Avatar Studio
 
-Build an illustrated avatar from an original set of mix-and-match parts. Choose a transparent, solid, patterned or illustrated background, then download a square or circular 1024 × 1024 PNG. Circular exports have transparent corners. The editor runs in the browser and all artwork is bundled locally.
+Build an illustrated avatar from an original set of mix-and-match parts. Both Female and Male avatars share the hairstyle catalogue. Male avatars also have facial hair options that follow the selected hair colour. Choose a transparent, solid, patterned or illustrated background, then download a square or circular 1024 × 1024 PNG. Circular exports have transparent corners. The editor runs in the browser and all artwork is bundled locally.
 
 ## Run locally
 
