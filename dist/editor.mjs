@@ -1,4 +1,5 @@
 import { defaultAvatar, sections } from "./catalogue.mjs";
+import { matchDescription } from "./description.mjs";
 import { portraitSvg, thumbnailSvg } from "./illustration.mjs";
 
 const tabs = document.querySelector("#tabs");
@@ -11,6 +12,11 @@ const reset = document.querySelector("#reset");
 const shapes = document.querySelector("#export-shape");
 const download = document.querySelector("#download");
 const status = document.querySelector("#status");
+const describePanel = document.querySelector("#describe-panel");
+const describeForm = document.querySelector("#describe-form");
+const describeText = document.querySelector("#describe-text");
+const describeResult = document.querySelector("#describe-result");
+const describePreviewLink = document.querySelector("#describe-preview-link");
 const groups = sections.flatMap(section => section.groups);
 const exportSize = 1024;
 let avatar = { ...defaultAvatar };
@@ -114,6 +120,34 @@ function applyAvatar(nextAvatar) {
   renderAvatar();
 }
 
+describeForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const description = describeText.value.trim();
+  if (!description) {
+    describeResult.textContent = "Enter a few details about your avatar.";
+    describePreviewLink.hidden = true;
+    describeText.focus();
+    return;
+  }
+
+  const { selected, unmatched, notes } = matchDescription(description, avatar);
+  const matches = groups.filter(({ key }) => Object.hasOwn(selected, key));
+  if (matches.length) applyAvatar({ ...avatar, ...selected });
+
+  const list = matches.map(({ key, label, options }) => `${label.toLowerCase()} — ${options[selected[key]].label.toLowerCase()}`);
+  const summary = list.length ? `Matched ${list.join(", ")}.` : "No catalogue options matched.";
+  const missing = unmatched.length ? `Couldn't match ${unmatched.map(phrase => `“${phrase}”`).join(", ")}.` : "";
+  describeResult.textContent = [summary, missing, ...notes].filter(Boolean).join(" ");
+  describePreviewLink.hidden = !matches.length;
+});
+
+function clearDescriptionResult() {
+  describeResult.textContent = "";
+  describePreviewLink.hidden = true;
+}
+
+describeText.addEventListener("input", clearDescriptionResult);
+
 tabs.addEventListener("click", event => {
   const tab = event.target.closest('[role="tab"]');
   if (tab) selectTab(tab);
@@ -166,6 +200,7 @@ reset.addEventListener("click", () => {
   exportShape = "square";
   shapes.querySelector('input[value="square"]').checked = true;
   applyAvatar({ ...defaultAvatar });
+  clearDescriptionResult();
 });
 
 async function createPng(svg) {
@@ -237,6 +272,7 @@ previewObserver.observe(portrait);
 stackedLayout.addEventListener("change", updateCompactPreview);
 
 randomise.disabled = false;
+describePanel.hidden = false;
 reset.disabled = false;
 shapes.disabled = false;
 download.disabled = false;

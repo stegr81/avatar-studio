@@ -4,6 +4,8 @@ Build an illustrated avatar from an original set of mix-and-match parts. Both Fe
 
 Choose from six face shapes. On narrow screens, a compact live preview stays in view as you edit below the main preview.
 
+Open **Describe your avatar** to apply catalogue choices from a short description. Try `short copper hair, round glasses, a navy pom-pom hat and a city skyline`. Options you omit stay as selected. Matching runs in the browser and the description is never uploaded.
+
 Find hats under **Hair → Headwear** and props under **Outfit → Foreground**. The nine hat styles adapt to the selected face shape and share eight colour options. The torso reaches the bottom of the square frame. Circular exports crop the same composition.
 
 ## Run locally
@@ -27,5 +29,6 @@ Set your static host's publish directory to `dist`, or copy the contents of `dis
 - `dist/accessories.mjs` contains the illustrated hats and foreground props.
 - `dist/illustration.mjs` assembles one SVG for both preview and export and draws the option thumbnails.
 - `dist/editor.mjs` holds the selections in memory, handles the controls and exports the portrait.
+- `dist/description.mjs` matches common phrases to catalogue choices.
 
 An avatar is represented by part IDs and colour IDs. That gives a future style pack a common set of choices to redraw, and gives future on-device photo matching a set of choices to suggest. This version is a manual editor. It makes no external network requests and does not collect photos, analytics or user data.

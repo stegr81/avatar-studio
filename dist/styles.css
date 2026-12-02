@@ -68,6 +68,63 @@ button:focus-visible,
   line-height: 1.5;
 }
 
+.description-panel {
+  margin-block-end: 1.25rem;
+  border: 1px solid #e4d8f4;
+  border-radius: 1rem;
+  background: #f6f0ff;
+}
+
+.description-panel summary {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  gap: .6rem;
+  padding: .65rem 1rem;
+  border-radius: inherit;
+  color: #48298a;
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+
+.description-panel summary::-webkit-details-marker { display: none; }
+.description-panel summary:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 3px; }
+.description-panel summary svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.description-chevron { margin-inline-start: auto; }
+.description-panel[open] .description-chevron { transform: rotate(180deg); }
+.description-form { display: grid; gap: .65rem; padding: .15rem 1rem .9rem; }
+.description-form label { color: #3d2a54; font-size: .9rem; font-weight: 700; }
+
+.description-form textarea {
+  width: 100%;
+  min-height: 4.5rem;
+  padding: .7rem .8rem;
+  border: 1px solid #d9cbe9;
+  border-radius: .65rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.description-form textarea:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 1px; }
+.description-actions { display: flex; flex-wrap: wrap; gap: .6rem 1rem; justify-content: space-between; align-items: center; }
+.description-actions p, .description-result { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--text-muted); }
+.description-result:empty { margin-block-start: -.65rem; }
+.description-result:not(:empty) { padding: .65rem .75rem; border-radius: .55rem; background: #fff; color: #432c65; overflow-wrap: anywhere; }
+.description-preview-link { justify-self: start; color: var(--accent-dark); font-size: .875rem; font-weight: 700; }
+
 .studio {
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
