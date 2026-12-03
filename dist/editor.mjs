@@ -25,12 +25,31 @@ const describeResult = document.querySelector("#describe-result");
 const describePreviewLink = document.querySelector("#describe-preview-link");
 const groups = choiceGroups;
 const exportSize = 1024;
+const pixelSize = 64;
 let avatar = { ...defaultAvatar };
 let exportShape = "square";
+let pixelFrame;
 const savedParts = new Map();
 
+function displayPixelFrame(target, frame, label) {
+  const canvas = target.firstElementChild instanceof HTMLCanvasElement
+    ? target.firstElementChild : document.createElement("canvas");
+  canvas.className = "pixel-portrait";
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", label);
+  if (canvas.parentNode !== target) target.replaceChildren(canvas);
+  frame.then(bitmap => {
+    if (frame !== pixelFrame) return;
+    canvas.width = canvas.height = pixelSize;
+    canvas.getContext("2d").drawImage(bitmap, 0, 0);
+  }, () => {});
+}
+
 function renderCompactPortrait() {
-  if (!compactPreview.hidden) {
+  if (compactPreview.hidden) return;
+  if (pixelFrame) {
+    displayPixelFrame(compactPortrait, pixelFrame, portrait.firstElementChild.getAttribute("aria-label"));
+  } else {
     compactPortrait.innerHTML = portraitSvg(avatar, exportShape, "compact-preview");
   }
 }
@@ -39,7 +58,17 @@ function renderAvatar() {
   document.querySelector("#apparent-age").value = avatar.age;
   document.querySelector("#age-value").value = avatar.age;
   document.querySelector("#reset-age").disabled = avatar.age === ageRange.neutral;
-  portrait.innerHTML = portraitSvg(avatar, exportShape);
+  const markup = portraitSvg(avatar, exportShape);
+  pixelFrame = null;
+  if (avatar.style === "pixel") {
+    const artwork = document.createElement("template");
+    artwork.innerHTML = markup;
+    const svg = artwork.content.firstElementChild;
+    pixelFrame = rasterPixelArtwork(svg);
+    displayPixelFrame(portrait, pixelFrame, svg.getAttribute("aria-label"));
+  } else {
+    portrait.innerHTML = markup;
+  }
   renderCompactPortrait();
   shareStatus.textContent = "";
   shareField.hidden = true;
@@ -88,6 +117,15 @@ function renderEditor() {
   panels.innerHTML = sections.map(({ key, groups }) => `<div class="panel" id="panel-${key}" role="tabpanel" aria-labelledby="tab-${key}" hidden>
     ${groups.map(group => renderGroup(group) + (group.key === "face" ? renderAgeControl() : "")).join("")}
   </div>`).join("");
+
+  const pixelThumbnail = panels.querySelector('label[for="choice-style-pixel"] .option-art');
+  const artwork = document.createElement("template");
+  artwork.innerHTML = portraitSvg({ ...defaultAvatar, glasses: "none" }, "square", "pixel-thumbnail");
+  rasterPixelArtwork(artwork.content.firstElementChild).then(bitmap => {
+    bitmap.className = "pixel-thumbnail";
+    bitmap.setAttribute("aria-hidden", "true");
+    pixelThumbnail.replaceChildren(bitmap);
+  }, () => {});
 }
 
 function renderAgeControl() {
@@ -154,6 +192,7 @@ function updateStyleOptions(available) {
 
 function partScope(key, selection) {
   if (selection.style === "anime") return `${key}:anime`;
+  if (selection.style === "pixel") return `${key}:pixel`;
   if (key === "hair" && selection.style === "period") return `hair:${selection.costume}`;
   return `${key}:everyday`;
 }
@@ -304,10 +343,10 @@ function openSharedAvatar() {
   shareStatus.textContent = result.adjusted ? "Opened shared avatar with defaults for unavailable choices." : "Opened shared avatar.";
 }
 
-async function createPng(svg) {
+async function rasterArtwork(svg, size) {
   const artwork = svg.cloneNode(true);
-  artwork.setAttribute("width", exportSize);
-  artwork.setAttribute("height", exportSize);
+  artwork.setAttribute("width", size);
+  artwork.setAttribute("height", size);
   const source = new XMLSerializer().serializeToString(artwork);
   const imageUrl = URL.createObjectURL(new Blob([source], { type: "image/svg+xml;charset=utf-8" }));
 
@@ -320,15 +359,45 @@ async function createPng(svg) {
     });
 
     const canvas = document.createElement("canvas");
-    canvas.width = exportSize;
-    canvas.height = exportSize;
-    canvas.getContext("2d").drawImage(image, 0, 0);
-    const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-    if (!png) throw new Error("PNG encoding failed");
-    return png;
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    return context;
   } finally {
     URL.revokeObjectURL(imageUrl);
   }
+}
+
+async function rasterPixelArtwork(svg) {
+  const context = await rasterArtwork(svg, pixelSize);
+  const pixels = context.getImageData(0, 0, pixelSize, pixelSize);
+  const { data } = pixels;
+  for (let i = 0; i < data.length; i += 4) {
+    // Use hard edges and 5-bit colour channels, as in 16-bit game palettes.
+    for (let channel = i; channel < i + 3; channel++) {
+      data[channel] = Math.round(data[channel] * 31 / 255) * 255 / 31;
+    }
+    data[i + 3] = data[i + 3] >= 128 ? 255 : 0;
+  }
+  context.putImageData(pixels, 0, 0);
+  return context.canvas;
+}
+
+async function createPng(artwork, frame) {
+  let canvas;
+  if (frame) {
+    const bitmap = await frame;
+    canvas = document.createElement("canvas");
+    canvas.width = canvas.height = exportSize;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingEnabled = false;
+    context.drawImage(bitmap, 0, 0, exportSize, exportSize);
+  } else {
+    canvas = (await rasterArtwork(artwork, exportSize)).canvas;
+  }
+  const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (!png) throw new Error("PNG encoding failed");
+  return png;
 }
 
 download.addEventListener("click", async () => {
@@ -336,7 +405,7 @@ download.addEventListener("click", async () => {
   status.hidden = true;
 
   try {
-    const png = await createPng(portrait.firstElementChild);
+    const png = await createPng(portrait.firstElementChild, pixelFrame);
     const url = URL.createObjectURL(png);
     const anchor = document.createElement("a");
     anchor.href = url;

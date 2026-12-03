@@ -24,7 +24,10 @@ function addOptions(group, aliases, qualify = label => [label]) {
 }
 
 addOptions("sex", { female: ["woman"], male: ["man"] });
-addOptions("style", { everyday: ["everyday style"], period: ["period style"], anime: ["anime style", "anime inspired", "manga style"] });
+addOptions("style", {
+  pixel: ["pixel style", "pixelated", "8 bit", "16 bit", "8 16 bit"],
+  everyday: ["everyday style"], period: ["period style"], anime: ["anime style", "anime inspired", "manga style"],
+});
 addOptions("face", {}, label => [`${label} face`, `${label} shaped face`, `face shape ${label}`, `face ${label}`]);
 addOptions("hair", {
   bob: ["bob", "bob haircut", "side swept hair"],
@@ -237,8 +240,9 @@ export function matchDescription(description, currentAvatar) {
     notes.push(`${outfits[selected.outfit].label} is unavailable in the selected style pack.`);
     delete selected.outfit;
   }
-  if (selected.graphic && (next.style !== "everyday" || !outfits[next.outfit].graphic)) {
-    if (next.style === "everyday" && ["tee", "hoodie"].includes(next.outfit)) {
+  const supportsGraphics = next.style === "everyday" || next.style === "pixel";
+  if (selected.graphic && (!supportsGraphics || !outfits[next.outfit].graphic)) {
+    if (supportsGraphics && ["tee", "hoodie"].includes(next.outfit)) {
       selected.outfit = next.outfit === "tee" ? "graphicTee" : "graphicHoodie";
     } else {
       delete selected.graphic;

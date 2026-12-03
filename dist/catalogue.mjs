@@ -217,6 +217,7 @@ const clothingOptions = { ...everydayOutfits, ...animeOnlyOutfits };
 export const outfits = { ...clothingOptions, ...periodOutfits };
 
 export const stylePacks = {
+  pixel: { label: "Pixel Art" },
   everyday: { label: "Everyday" },
   period: { label: "Period costumes" },
   anime: { label: "Anime" },
@@ -232,7 +233,7 @@ export function availableParts(avatar) {
 
 export const defaultAvatar = Object.freeze({
   age: ageRange.neutral,
-  style: "everyday",
+  style: "pixel",
   costume: "tudor",
   sex: "female",
   face: "oval",

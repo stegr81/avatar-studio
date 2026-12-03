@@ -10,7 +10,7 @@ Open **Describe your avatar** to apply catalogue choices from a short descriptio
 
 Find hats under **Hair → Headwear** and props under **Outfit → Foreground**. Headwear adapts to the selected face shape and shares eight colour options. The torso reaches the bottom of the square frame. Circular exports crop the same composition.
 
-Choose **Everyday**, **Period costumes**, or **Anime** under **Style**. Each period costume has matching hairstyles. Anime uses angular faces, layered cel-shaded hair and its own clothing options, including academy uniforms, fantasy robes, techwear and a martial arts gi. Graphic T-shirts and hoodies in Everyday have a separate **Shirt graphic** picker. Find **Christmas village** under **Background**.
+New avatars start in **Pixel Art**, which uses a 64 × 64 grid for its preview and scales the pixels up for PNG downloads. Choose **Everyday**, **Period costumes**, or **Anime** under **Style** for smooth illustrated artwork. Each period costume has matching hairstyles. Anime uses angular faces, layered cel-shaded hair and its own clothing options, including academy uniforms, fantasy robes, techwear and a martial arts gi. Graphic T-shirts and hoodies in Everyday and Pixel Art have a separate **Shirt graphic** picker. Find **Christmas village** under **Background**.
 
 **Share link** copies a URL that opens the same editable avatar and export shape. It stores catalogue choices in the URL fragment. The typed description is excluded.
 
@@ -40,4 +40,4 @@ Set your static host's publish directory to `dist`, or copy the contents of `dis
 - `dist/description.mjs` matches common phrases to catalogue choices.
 - `dist/share.mjs` saves and restores selections in share links.
 
-An avatar is represented by part IDs and colour IDs. That gives a future style pack a common set of choices to redraw, and gives future on-device photo matching a set of choices to suggest. This version is a manual editor. It makes no external network requests and does not collect photos, analytics or user data.
+An avatar is represented by part IDs and colour IDs. That gives a future style pack a common set of choices to redraw, and gives future on-device photo matching a set of choices to suggest. The interface loads fonts from Google Fonts. Avatar previews, descriptions and exports stay in the browser, and the app does not collect photos or analytics.

@@ -20,7 +20,8 @@ export function readShare(hash) {
   if (!parameters.has("avatar")) return null;
   if (parameters.get("avatar") !== version) return { error: "This avatar link uses an unsupported version." };
 
-  const avatar = { ...defaultAvatar };
+  // Version 1 links originally used Everyday when no style was supplied.
+  const avatar = { ...defaultAvatar, style: "everyday" };
   const incomingShape = parameters.get("shape");
   let adjusted = incomingShape !== null && !shapes.has(incomingShape);
   const sharedAge = parameters.get("age");

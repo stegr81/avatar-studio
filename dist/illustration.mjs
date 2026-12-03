@@ -135,7 +135,12 @@ function characterArt(avatar, id) {
     : "M91 65h227v229H180l74-58 18-42-9-51-38 10-3-13-45 20 7-19-57 18-35-10Z";
   const celShading = anime ? `<defs><clipPath id="face-shade-${id}"><path d="${scalp}"/></clipPath></defs>
     <g clip-path="url(#face-shade-${id})"><path fill="${skin.shade}" opacity=".48" d="${animeShadePath}"/>
-      <path d="m109 180 11 24 26 30 40 31-52-24-23-27Z" fill="#ffe9d3" opacity=".31"/></g>` : "";
+      <path d="m109 180 11 24 26 30 40 31-52-24-23-27Z" fill="#ffe9d3" opacity=".31"/></g>` :
+    avatar.style === "pixel" ? `<defs><clipPath id="face-shade-${id}"><path d="${scalp}"/></clipPath></defs>
+    <g clip-path="url(#face-shade-${id})">
+      <path d="M287.5 62.5H325V287.5H168.75V275H225V262.5H243.75V243.75H256.25V218.75H268.75V187.5H281.25V137.5H287.5Z" fill="${skin.shade}" opacity=".55"/>
+      <path d="M125 137.5h12.5v12.5H125zM118.75 150H125v25h-6.25z" fill="#fff1dd" opacity=".55"/>
+    </g>` : "";
 
   return `${hatClip}${showHair(hairLayer(hairstyle.back, hairColour, anime))}
     ${torso}
