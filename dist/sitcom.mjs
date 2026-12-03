@@ -62,8 +62,12 @@ export const sitcomEyes = {
 
 export const sitcomGlasses = {
   none: "",
-  round: '<path d="m120 162 22 4m61-8h4m51 5 24-9"/><ellipse cx="172" cy="165" rx="31" ry="34"/><ellipse cx="232" cy="164" rx="27" ry="33"/>',
-  square: '<path d="m120 156 21 6m61-6h6m50 2 24-9"/><rect x="141" y="135" width="61" height="61" rx="13"/><rect x="208" y="134" width="51" height="59" rx="12"/>',
+  round: `<path d="m120 156 21 4m61-9q3-5 8-2m54 5 19-8"/>
+    <ellipse cx="172" cy="163" rx="31" ry="35"/>
+    <path d="M207 157c0-17 13-29 28-29 17 0 30 14 30 32 0 19-12 33-29 34-9 1-17-6-22-17l-5-11q-2-5-2-9Z"/>`,
+  square: `<path d="m120 153 19 4m63-7q3-4 8-2m54 6 19-8"/>
+    <rect x="139" y="130" width="63" height="68" rx="13"/>
+    <path d="M209 142q1-13 13-13h29q13 0 13 13v36q0 15-15 15h-15q-9 0-14-8l-9-16q-3-6-3-12Z"/>`,
 };
 
 export const sitcomMouths = {

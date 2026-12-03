@@ -123,9 +123,9 @@ function sitcomCharacterArt(avatar, id) {
     ${male ? sitcomBeard(avatar.facialHair, avatar.face, hairColour, id, age.outline) : ""}
     ${sitcomOutline(applyFaceTransform(sitcomBrows(avatar.eyes, male), age.brows)
       + applyFaceTransform(sitcomEyes[avatar.eyes], age.eyes)
-      + applyFaceTransform(sitcomNose(skin), age.nose)
       + `<g transform="translate(10 0)">${applyFaceTransform(sitcomMouths[avatar.mouth], age.mouth)}</g>`, 3.2)}
-    ${sitcomOutline(sitcomGlasses[avatar.glasses], 4)}
+    ${sitcomOutline(applyFaceTransform(sitcomGlasses[avatar.glasses], age.eyes), 4)}
+    ${sitcomOutline(applyFaceTransform(sitcomNose(skin), age.nose), 3.2)}
     ${showHair(sitcomFringe(avatar.hair, hairColour, scalp, id, age.outline))}
     <g stroke-linecap="round" stroke-linejoin="round">${fittedHat}${foregrounds[avatar.foreground]?.art || ""}</g>`;
 }
