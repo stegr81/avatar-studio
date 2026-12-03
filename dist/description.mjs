@@ -27,6 +27,7 @@ addOptions("sex", { female: ["woman"], male: ["man"] });
 addOptions("style", {
   pixel: ["pixel style", "pixelated", "8 bit", "16 bit", "8 16 bit"],
   everyday: ["everyday style"], period: ["period style"], anime: ["anime style", "anime inspired", "manga style"],
+  sitcom: ["sitcom", "cartoon sitcom", "sitcom style", "family guy", "family guy style"],
 });
 addOptions("face", {}, label => [`${label} face`, `${label} shaped face`, `face shape ${label}`, `face ${label}`]);
 addOptions("hair", {
@@ -40,7 +41,10 @@ addOptions("hair", {
   tudorBraids: ["braided crown hair"], renaissanceRinglets: ["ringlets"], modMop: ["mop top"], decoWaves: ["finger waves"],
   animeSpikes: ["spiky hair", "jagged spiky hair"], animePonytail: ["ponytail"], animeFringe: ["split bangs"],
 });
-addOptions("eyes", { bright: ["sparkly"], happy: ["smiling"], calm: ["relaxed"], wide: ["wide open"] }, label => [`${label} eyes`, `eyes ${label}`]);
+addOptions("eyes", { bright: ["sparkly"], happy: ["smiling"], calm: ["relaxed"], wide: ["wide open"] }, label => [
+  `${label} eyes`, `eyes ${label}`, ...(label === "Deadpan" ? ["deadpan", "deadpan stare"] : []),
+  ...(label === "Side-eye" ? ["side-eye", "sideways glance"] : []),
+]);
 addOptions("glasses", { round: ["circular"], square: ["rectangular"] }, label => [`${label} glasses`, `${label} spectacles`, `${label} frames`]);
 addOptions("facialHair", {
   none: ["clean shaven", "beardless"], moustache: ["mustache"], stubble: ["short stubble", "five o clock shadow"],
@@ -221,8 +225,13 @@ export function matchDescription(description, currentAvatar) {
 
   const anime = availableParts({ ...currentAvatar, style: "anime" });
   const everyday = availableParts({ ...currentAvatar, style: "everyday" });
-  if (!selected.style && (outfits[selected.outfit]?.animeOnly || (anime.hair.includes(selected.hair) && !everyday.hair.includes(selected.hair)))) {
-    selected.style = "anime";
+  const sitcom = availableParts({ ...currentAvatar, style: "sitcom" });
+  if (!selected.style) {
+    if (outfits[selected.outfit]?.animeOnly || (anime.hair.includes(selected.hair) && !everyday.hair.includes(selected.hair))) {
+      selected.style = "anime";
+    } else if (sitcom.outfit.includes(selected.outfit) || ["eyes", "mouth"].some(key => sitcom[key].includes(selected[key]) && !everyday[key].includes(selected[key]))) {
+      selected.style = "sitcom";
+    }
   }
   const next = { ...currentAvatar, ...selected };
   const available = availableParts(next);
@@ -233,8 +242,14 @@ export function matchDescription(description, currentAvatar) {
     delete selected.hair;
   }
   if (selected.face && !available.face.includes(selected.face)) {
-    notes.push(`${catalogues.face[selected.face].label} face is unavailable in the Anime pack.`);
+    notes.push(`${catalogues.face[selected.face].label} face is unavailable in the selected style pack.`);
     delete selected.face;
+  }
+  for (const key of ["eyes", "mouth"]) {
+    if (selected[key] && !available[key].includes(selected[key])) {
+      notes.push(`${catalogues[key][selected[key]].label} is available with the Animated Sitcom pack.`);
+      delete selected[key];
+    }
   }
   if (selected.outfit && (next.style === "period" || !available.outfit.includes(selected.outfit))) {
     notes.push(`${outfits[selected.outfit].label} is unavailable in the selected style pack.`);

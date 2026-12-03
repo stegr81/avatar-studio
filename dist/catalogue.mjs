@@ -3,6 +3,7 @@ import { foregrounds, headwear, headwearColours, shirtGraphics } from "./accesso
 import { periodHair, periodOutfits } from "./periods.mjs";
 import { animeFaces, animeHair, animeHairLabels, animeOutfitLabels, animeOutfits } from "./anime.mjs";
 import { ageRange } from "./age.mjs";
+import { sitcomEyes, sitcomFaces, sitcomHair, sitcomMouths, sitcomOutfits } from "./sitcom.mjs";
 
 // Option IDs describe traits so future style packs can redraw the same choices.
 export const sexes = {
@@ -169,6 +170,9 @@ export const mouths = {
   smirk: { label: "Smirk", art: `<path d="M180 227c10 5 28 5 40-5m-4 0q4-3 7 0"/><path d="M198 238q6 0 9-2" opacity=".48"/>` },
 };
 
+const eyeOptions = { ...eyes, deadpan: { label: "Deadpan" }, sideEye: { label: "Side-eye" } };
+const mouthOptions = { ...mouths, awkwardGrin: { label: "Awkward grin" } };
+
 export const glasses = {
   none: { label: "None", art: "" },
   round: { label: "Round", art: `<path d="M123 162l13 6m128 0 13-6m-91 5c8-7 20-7 28 0"/><circle cx="161" cy="174" r="23"/><circle cx="239" cy="174" r="23"/>` },
@@ -213,7 +217,7 @@ const everydayOutfits = {
 everydayOutfits.graphicTee = { ...everydayOutfits.tee, label: "Graphic T-shirt", graphic: true };
 everydayOutfits.graphicHoodie = { label: "Graphic hoodie", graphic: true, art: `${hoodieBody}<path d="M176 325v15m48-15v15"/>` };
 const animeOnlyOutfits = Object.fromEntries(Object.entries(animeOutfitLabels).map(([id, label]) => [id, { label, animeOnly: true }]));
-const clothingOptions = { ...everydayOutfits, ...animeOnlyOutfits };
+const clothingOptions = { ...everydayOutfits, ...animeOnlyOutfits, ...sitcomOutfits };
 export const outfits = { ...clothingOptions, ...periodOutfits };
 
 export const stylePacks = {
@@ -221,13 +225,23 @@ export const stylePacks = {
   everyday: { label: "Everyday" },
   period: { label: "Period costumes" },
   anime: { label: "Anime" },
+  sitcom: { label: "Animated Sitcom" },
 };
 
 export function availableParts(avatar) {
+  if (avatar.style === "sitcom") return {
+    face: Object.keys(sitcomFaces),
+    hair: Object.keys(sitcomHair),
+    outfit: Object.keys(sitcomOutfits),
+    eyes: Object.keys(sitcomEyes),
+    mouth: Object.keys(sitcomMouths),
+  };
   return {
     face: Object.keys(avatar.style === "anime" ? animeFaces : faces),
     hair: avatar.style === "anime" ? Object.keys(animeHair) : hairstylesFor(avatar.style === "period" ? avatar.costume : avatar.outfit),
     outfit: Object.keys(avatar.style === "anime" ? animeOutfits : everydayOutfits),
+    eyes: Object.keys(eyes),
+    mouth: Object.keys(mouths),
   };
 }
 
@@ -281,11 +295,11 @@ export const sections = [
   },
   {
     key: "eyes", label: "Eyes", icon: "M2 12s3.7-6 10-6 10 6 10 6-3.7 6-10 6-10-6-10-6Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
-    groups: [{ key: "eyes", label: "Eye shape", options: eyes }, { key: "glasses", label: "Glasses", options: glasses }],
+    groups: [{ key: "eyes", label: "Eye shape", options: eyeOptions }, { key: "glasses", label: "Glasses", options: glasses }],
   },
   {
     key: "mouth", label: "Mouth", icon: "M4 10c2.5 1 5.2 1.5 8 1.5s5.5-.5 8-1.5c-.5 5-3.4 8-8 8s-7.5-3-8-8Z",
-    groups: [{ key: "mouth", label: "Expression", options: mouths }],
+    groups: [{ key: "mouth", label: "Expression", options: mouthOptions }],
   },
   {
     key: "outfit", label: "Outfit", icon: "m7 4-5 3 2 5 3-1v9h10v-9l3 1 2-5-5-3a5 5 0 0 1-10 0Z",

@@ -317,7 +317,7 @@ button:not(:disabled) { cursor: pointer; }
   gap: .55rem;
 }
 
-.options:has(.choice:nth-child(4)):not(:has(.choice:nth-child(5))) {
+.options:has(:nth-child(4 of .choice:not([hidden]))):not(:has(:nth-child(5 of .choice:not([hidden])))) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
@@ -425,6 +425,10 @@ button:not(:disabled) { cursor: pointer; }
 @container (max-width: 29rem) {
   .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tabs .tab:last-child { grid-column: span 2; }
+}
+
+@container (min-width: 29rem) {
+  #group-style .options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 @media (max-width: 23rem) {

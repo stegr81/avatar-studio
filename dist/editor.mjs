@@ -180,17 +180,18 @@ function updateStyleOptions(available) {
     }
   }
   const period = avatar.style === "period";
-  const anime = avatar.style === "anime";
   panels.querySelector("#group-costume").hidden = !period;
   panels.querySelector("#group-outfit").hidden = period;
   const hint = document.querySelector("#period-hair-hint");
   hint.hidden = !period;
   hint.textContent = period ? `Hairstyles for ${outfits[avatar.costume].label}.` : "";
-  panels.querySelector("#group-graphic").hidden = period || anime || !outfits[avatar.outfit].graphic;
+  panels.querySelector("#group-graphic").hidden = period || !outfits[avatar.outfit].graphic;
   for (const group of ["hair", "eyes", "mouth", "outfit"]) refreshThumbnails(group);
 }
 
 function partScope(key, selection) {
+  if (selection.style === "sitcom") return `${key}:sitcom`;
+  if (key === "eyes" || key === "mouth") return key;
   if (selection.style === "anime") return `${key}:anime`;
   if (selection.style === "pixel") return `${key}:pixel`;
   if (key === "hair" && selection.style === "period") return `hair:${selection.costume}`;
@@ -280,8 +281,15 @@ panels.addEventListener("change", ({ target }) => {
     return;
   }
   avatar[target.name] = target.value;
+  if (target.name === "eyes" || target.name === "mouth") savedParts.set(partScope(target.name, avatar), target.value);
   updateColourName(groups.find(group => group.key === target.name));
-  if (target.name === "sex") updateSexOptions();
+  if (target.name === "sex") {
+    updateSexOptions();
+    if (avatar.style === "sitcom") {
+      refreshThumbnails("hair");
+      refreshThumbnails("eyes");
+    }
+  }
   if (target.name === "headwear" || target.name === "headwearColour") updateHeadwearOptions();
   if (target.name === "graphic") refreshThumbnails("outfit");
   renderAvatar();

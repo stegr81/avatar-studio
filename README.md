@@ -12,6 +12,8 @@ Find hats under **Hair → Headwear** and props under **Outfit → Foreground**.
 
 New avatars start in **Pixel Art**, which uses a 64 × 64 grid for its preview and scales the pixels up for PNG downloads. Choose **Everyday**, **Period costumes**, or **Anime** under **Style** for smooth illustrated artwork. Each period costume has matching hairstyles. Anime uses angular faces, layered cel-shaded hair and its own clothing options, including academy uniforms, fantasy robes, techwear and a martial arts gi. Graphic T-shirts and hoodies in Everyday and Pixel Art have a separate **Shirt graphic** picker. Find **Christmas village** under **Background**.
 
+**Animated Sitcom** offers four face shapes, six hairstyles, exaggerated expressions and three outfits. Try a deadpan stare or a sideways glance with a polo, cardigan or bowling shirt. The pack uses the shared colour, hat, glasses and background choices.
+
 **Share link** copies a URL that opens the same editable avatar and export shape. It stores catalogue choices in the URL fragment. The typed description is excluded.
 
 ## Run locally
@@ -35,6 +37,7 @@ Set your static host's publish directory to `dist`, or copy the contents of `dis
 - `dist/accessories.mjs` contains the illustrated hats and foreground props.
 - `dist/periods.mjs` contains the period looks and their matching hairstyles.
 - `dist/anime.mjs` contains the original artwork for the Anime pack.
+- `dist/sitcom.mjs` contains the face, hair, expression and clothing artwork for Animated Sitcom.
 - `dist/illustration.mjs` assembles one SVG for both preview and export and draws the option thumbnails.
 - `dist/editor.mjs` holds the selections in memory, handles the controls and exports the portrait.
 - `dist/description.mjs` matches common phrases to catalogue choices.
