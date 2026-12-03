@@ -3,7 +3,7 @@ import { backgroundArt, backgrounds } from "./backgrounds.mjs";
 import { foregrounds, headwear, headwearColours, shirtGraphics } from "./accessories.mjs";
 import { animeEyes, animeFaces, animeHair, animeMouths, animeOutfits } from "./anime.mjs";
 import { applyFaceTransform, faceAge } from "./age.mjs";
-import { sitcomBackHair, sitcomBrows, sitcomClothing, sitcomEyes, sitcomFaces, sitcomFringe, sitcomHair, sitcomHead, sitcomMouths, sitcomNose, sitcomOutfits, sitcomOutline } from "./sitcom.mjs";
+import { sitcomBackHair, sitcomBeard, sitcomBrows, sitcomClothing, sitcomEyes, sitcomFaces, sitcomFringe, sitcomGlasses, sitcomHair, sitcomHead, sitcomMouths, sitcomNose, sitcomOutfits, sitcomOutline } from "./sitcom.mjs";
 
 const ink = "#2c2135";
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -115,18 +115,17 @@ function sitcomCharacterArt(avatar, id) {
   const scalp = sitcomFaces[avatar.face][avatar.sex];
   const { showHair, hatClip, fittedHat } = characterHeadwear(avatar, id);
   const male = avatar.sex === "male";
-  const facialHairStyle = facialHair[avatar.facialHair];
 
   return `${hatClip}${showHair(sitcomBackHair(sitcomHair[avatar.hair], hairColour))}
     ${sitcomClothing(sitcomOutfits[avatar.outfit], outfitColours[avatar.outfitColour].fill, skin)}
     ${applyFaceTransform(sitcomHead(scalp, skin), age.outline)}
     ${age.details}
-    ${male && facialHairStyle?.art ? applyFaceTransform(beard(facialHairStyle, hairColour), age.outline) : ""}
+    ${male ? sitcomBeard(avatar.facialHair, avatar.face, hairColour, id, age.outline) : ""}
     ${sitcomOutline(applyFaceTransform(sitcomBrows(avatar.eyes, male), age.brows)
       + applyFaceTransform(sitcomEyes[avatar.eyes], age.eyes)
-      + applyFaceTransform(sitcomNose, age.nose)
-      + applyFaceTransform(sitcomMouths[avatar.mouth], age.mouth), 3.2)}
-    ${sitcomOutline(glasses[avatar.glasses].art, 4)}
+      + applyFaceTransform(sitcomNose(skin), age.nose)
+      + `<g transform="translate(10 0)">${applyFaceTransform(sitcomMouths[avatar.mouth], age.mouth)}</g>`, 3.2)}
+    ${sitcomOutline(sitcomGlasses[avatar.glasses], 4)}
     ${showHair(sitcomFringe(avatar.hair, hairColour, scalp, id, age.outline))}
     <g stroke-linecap="round" stroke-linejoin="round">${fittedHat}${foregrounds[avatar.foreground]?.art || ""}</g>`;
 }
@@ -217,13 +216,13 @@ export function thumbnailSvg(group, option, avatar) {
       art = characterArt({ ...defaultAvatar, style: option, glasses: "none",
         ...(option === "period" && { hair: "tudorBraids" }),
         ...(option === "anime" && { hair: "animeFringe", outfit: "sailorUniform", outfitColour: "navy" }),
-        ...(option === "sitcom" && { hair: "sidePart", outfit: "sitcomBowling", outfitColour: "paprika", eyes: "sideEye", mouth: "awkwardGrin" }),
+        ...(option === "sitcom" && { hair: "sidePart", outfit: "sitcomBowling", outfitColour: "paprika", eyes: "bright", mouth: "awkwardGrin" }),
       }, `style-thumb-${option}`);
       break;
     case "face":
       viewBox = "86 58 228 234";
       art = sitcom && sitcomFaces[option]
-        ? `${sitcomHead(sitcomFaces[option][avatar.sex], skin)}${sitcomOutline(sitcomEyes.bright + sitcomNose + sitcomMouths.smile)}`
+        ? `${sitcomHead(sitcomFaces[option][avatar.sex], skin)}${sitcomOutline(sitcomEyes.bright + sitcomNose(skin) + `<g transform="translate(10 0)">${sitcomMouths.smile}</g>`)}`
         : `${head(facePath(option, avatar.sex, anime && Boolean(animeFaces[option])), skin, anime)}<g fill="${ink}"><circle cx="169" cy="169" r="5"/><circle cx="231" cy="169" r="5"/></g>${outline(mouths.smile.art)}`;
       break;
     case "hair": {
@@ -240,12 +239,18 @@ export function thumbnailSvg(group, option, avatar) {
       break;
     }
     case "facialHair":
-      viewBox = "113 183 174 117";
-      art = `${head(faces.oval.maleArt, skin)}${beard(facialHair[option], hairColour)}${outline(mouths.neutral.art, 2.9)}`;
+      if (sitcom) {
+        viewBox = "95 164 210 129";
+        art = `${sitcomHead(sitcomFaces[avatar.face].male, skin)}${sitcomBeard(option, avatar.face, hairColour, `beard-thumb-${option}`)}
+          ${sitcomOutline(sitcomNose(skin) + `<g transform="translate(10 0)">${sitcomMouths.neutral}</g>`)}`;
+      } else {
+        viewBox = "113 183 174 117";
+        art = `${head(faces.oval.maleArt, skin)}${beard(facialHair[option], hairColour)}${outline(mouths.neutral.art, 2.9)}`;
+      }
       break;
     case "eyes":
       if (sitcom || !eyes[option]) {
-        viewBox = "130 126 140 76";
+        viewBox = "130 110 140 91";
         art = sitcomOutline(sitcomBrows(option, avatar.sex === "male") + sitcomEyes[option]);
       } else {
         viewBox = "130 143 140 56";
@@ -257,10 +262,10 @@ export function thumbnailSvg(group, option, avatar) {
       art = sitcom || !mouths[option] ? sitcomOutline(sitcomMouths[option]) : outline(anime ? animeMouths[option] : mouths[option].art, anime ? 2.4 : 2.9);
       break;
     case "glasses":
-      viewBox = "112 141 176 64";
+      viewBox = sitcom ? "110 127 180 77" : "112 141 176 64";
       art = option === "none"
         ? outline(emptyChoice, 4.5)
-        : outline(glasses[option].art, 4.5);
+        : sitcom ? sitcomOutline(sitcomGlasses[option], 4.5) : outline(glasses[option].art, 4.5);
       break;
     case "outfit":
     case "costume":

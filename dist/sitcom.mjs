@@ -2,23 +2,23 @@ const ink = "#29212d";
 
 export const sitcomFaces = {
   oval: {
-    female: "M200 76c-48 0-81 28-81 79v30c0 43 28 69 61 80 15 6 29 5 44-1 35-13 58-43 58-82v-27c0-51-33-79-82-79Z",
-    male: "M200 74c-50 0-81 30-81 78v33c0 50 26 85 76 88 48 3 88-28 88-82v-41c0-47-34-76-83-76Z",
+    female: "M194 76c-45 0-75 29-75 78v29c0 36 19 61 53 75 16 7 37 12 55 7 24-7 29-25 42-37 15-14 17-36 14-58l-3-28c-5-42-36-66-86-66Z",
+    male: "M194 74c-48 0-75 34-75 78v34c0 39 18 72 53 82 24 7 52 10 69 0 13-7 12-17 26-25 17-9 20-26 17-50l-2-43c-2-48-36-76-88-76Z",
     crown: 75, halfWidth: 81,
   },
   round: {
     female: "M200 87c-49 0-79 21-87 65-4 20-10 26-10 43 0 38 40 63 97 63 56 0 97-24 97-62 0-18-6-24-10-44-8-44-38-65-87-65Z",
-    male: "M200 84c-49 0-82 22-88 66-4 21-13 27-13 47 0 42 40 68 101 68 60 0 101-26 101-68 0-20-9-26-13-47-6-44-39-66-88-66Z",
+    male: "M191 84c-46 0-74 27-78 64-3 20-15 34-15 55 0 43 35 63 87 68 22 4 42 6 58 0 7-3 13-2 22-6 27-13 38-32 38-55 0-23-14-42-17-62-6-41-44-64-95-64Z",
     crown: 85, halfWidth: 87,
   },
   square: {
     female: "M199 82c-60 0-81 26-81 67l-2 55c-1 36 21 58 56 61l54 1c36-1 61-26 61-60l-4-56c0-42-25-68-84-68Z",
-    male: "M199 81c-59 0-82 27-82 68l-7 60c-4 35 19 62 53 64l68 1c36-1 59-25 59-62l-7-61c0-43-25-70-84-70Z",
+    male: "M191 81c-54 0-74 31-74 69l-7 61c-4 34 15 61 49 63l78 1c41-1 59-21 58-59-1-19-10-44-12-66-3-43-31-69-92-69Z",
     crown: 81, halfWidth: 83,
   },
   long: {
     female: "M200 65c-46 0-76 34-76 84l1 48c0 34 20 55 41 69 12 9 23 14 34 14 30 0 76-40 76-79v-52c0-50-30-84-76-84Z",
-    male: "M200 63c-48 0-76 33-76 83v55c0 49 35 86 75 86 44 0 77-41 77-86v-55c0-50-29-83-76-83Z",
+    male: "M191 63c-43 0-67 35-67 83v52c0 34 12 62 32 76 21 16 60 22 80 9 12-8 13-23 26-36 13-13 17-24 16-46l-2-55c-2-51-31-83-85-83Z",
     crown: 64, halfWidth: 76,
   },
 };
@@ -46,18 +46,24 @@ export const sitcomHair = {
   bald: {},
 };
 
-const eyeWhites = '<ellipse cx="162" cy="172" rx="21" ry="20"/><ellipse cx="238" cy="172" rx="21" ry="20"/>';
-function pupils(x, y, radius = 4.5) {
-  return `<g fill="currentColor" stroke="none"><circle cx="${162 + x}" cy="${y}" r="${radius}"/><circle cx="${238 + x}" cy="${y}" r="${radius}"/></g>`;
+const eyeWhites = '<ellipse cx="174" cy="165" rx="28" ry="28"/><ellipse cx="228" cy="165" rx="26" ry="27"/>';
+function pupils(x, y, radius = 3.6) {
+  return `<g fill="currentColor" stroke="none"><circle cx="${174 + x}" cy="${y}" r="${radius}"/><circle cx="${228 + x}" cy="${y - 1}" r="${radius}"/></g>`;
 }
 
 export const sitcomEyes = {
-  bright: `<g fill="#fff7ec">${eyeWhites}</g>${pupils(3, 172, 5.5)}`,
-  happy: '<path d="M143 177c5-21 30-23 38-3m38 0c8-20 33-18 38 3"/>',
-  calm: `<path fill="#fff7ec" d="M141 169q8-6 41 0c-1 23-39 24-41 0Zm77 0q8-6 41 0c-1 24-39 23-41 0Z"/>${pupils(1, 175)}`,
-  wide: `<g fill="#fff7ec"><ellipse cx="162" cy="171" rx="21" ry="25"/><ellipse cx="238" cy="171" rx="21" ry="25"/></g>${pupils(0, 170, 4)}`,
-  deadpan: `<path fill="#fff7ec" d="M141 172h42c-1 23-40 23-42 0Zm76 0h42c-2 23-41 23-42 0Z"/>${pupils(3, 177)}`,
-  sideEye: `<path fill="#fff7ec" d="M141 168q12-9 41-6c4 29-37 38-41 6Zm76-5q17-6 41 6c-6 26-44 21-41-6Z"/>${pupils(11, 174)}`,
+  bright: `<g fill="#fffdf7">${eyeWhites}</g>${pupils(4, 164)}`,
+  happy: '<path d="M149 177c9-25 39-26 52-4m4-1c10-24 40-23 49-1"/>',
+  calm: `<path fill="#fffdf7" d="M146 163q26-7 55 1c-1 35-51 39-55-1Zm56 1q24-10 51-2c-1 34-47 38-51 2Z"/>${pupils(2, 170)}`,
+  wide: `<g fill="#fffdf7"><ellipse cx="174" cy="161" rx="29" ry="32"/><ellipse cx="228" cy="162" rx="26" ry="30"/></g>${pupils(1, 161, 3.1)}`,
+  deadpan: `<path fill="#fffdf7" d="M146 169h55c-5 32-50 32-55 0Zm56 0h52c-3 31-47 30-52 0Z"/>${pupils(6, 176)}`,
+  sideEye: `<path fill="#fffdf7" d="M146 160q23-10 55-8c5 40-47 53-55 8Zm56-7q25-4 52 5c-3 33-50 40-52-5Z"/>${pupils(15, 167)}`,
+};
+
+export const sitcomGlasses = {
+  none: "",
+  round: '<path d="m120 162 22 4m61-8h4m51 5 24-9"/><ellipse cx="172" cy="165" rx="31" ry="34"/><ellipse cx="232" cy="164" rx="27" ry="33"/>',
+  square: '<path d="m120 156 21 6m61-6h6m50 2 24-9"/><rect x="141" y="135" width="61" height="61" rx="13"/><rect x="208" y="134" width="51" height="59" rx="12"/>',
 };
 
 export const sitcomMouths = {
@@ -89,7 +95,7 @@ export function sitcomOutline(art, width = 3.6) {
 }
 
 export function sitcomHead(path, skin) {
-  return sitcomOutline(`<path fill="${skin.fill}" d="M119 172c-19-12-32 2-25 19 5 11 16 14 28 12m159-31c19-12 32 2 25 19-5 11-16 14-28 12"/>
+  return sitcomOutline(`<path fill="${skin.fill}" d="M130 176c-20-16-42-10-37 12 3 12 16 19 37 14m141-26c20-16 42-10 37 12-3 12-16 19-37 14"/>
     <path stroke="${skin.shade}" stroke-width="2.5" d="M102 183q6-6 14 5m182-5q-6-6-14 5"/>
     <path fill="${skin.fill}" d="${path}"/>`, 4.3);
 }
@@ -117,9 +123,47 @@ export function sitcomClothing(style, colour, skin) {
 }
 
 export function sitcomBrows(eyes, male) {
-  const path = eyes === "sideEye" ? "M142 146q18-12 35-8m43 2q17-12 36-5" : eyes === "deadpan"
-    ? "M145 149q17-4 33-1m45 0q16-3 33 1" : "M144 145q17-10 34-3m44 0q17-7 34 3";
+  const path = eyes === "sideEye" ? "M150 136q18-13 35-9m24 2q17-12 37-6" : eyes === "deadpan"
+    ? "M152 151q16-5 33-3m26 0q17-4 34 1" : "M150 126q16-12 34-8m25 1q17-9 35 0";
   return `<path stroke-width="${male ? 5 : 3.8}" d="${path}"/>`;
 }
 
-export const sitcomNose = '<path d="M197 165c-1 10-5 17-8 25-3 8 0 13 8 14 7 1 14-1 14-7 0-5-5-7-9-7"/>';
+export function sitcomNose(skin) {
+  return `<path fill="${skin.fill}" stroke="none" d="M204 166c1 12 10 17 23 21 16 5 15 18 2 22-13 4-24 0-27-6Z"/>
+    <path d="M204 166c1 12 10 17 23 21 16 5 15 18 2 22-13 4-24 0-27-6"/>`;
+}
+
+const cheekSpans = { oval: 78, round: 94, square: 88, long: 73 };
+const mouthOpening = "M176 226c11-10 49-12 64-3 10 6 8 19-3 26-8 4-18 3-28 2-10 1-21 2-28-2-10-4-13-16-5-23Z";
+const moustache = '<path d="M210 215c-10-7-23-5-37 7 14 4 27 2 37-2 11 4 25 4 35-2-13-9-25-10-35-3Z"/>';
+
+export function sitcomBeard(option, face, colour, id, transform) {
+  if (option === "none") return "";
+  const scalp = sitcomFaces[face].male;
+  const span = cheekSpans[face];
+  const left = 200 - span;
+  const right = 200 + span;
+  const shortCheeks = `M84 190H${left}Q${left + 13} 218 159 230Q173 232 184 221Q208 207 233 218Q245 227 255 224Q${right - 5} 217 ${right} 188H321V320H84Z`;
+  const fullCheeks = `M80 176H${left}Q${left + 12} 207 155 216Q171 220 183 210Q207 199 232 209Q244 216 255 213Q${right - 7} 201 ${right} 174H321V320H80Z`;
+  let art;
+  switch (option) {
+    case "moustache":
+      art = moustache;
+      break;
+    case "goatee":
+      art = `${moustache}<path d="M181 241q10 10 29 9 19-1 30-12c0 22-11 33-29 33-17 0-30-11-30-30Z"/>`;
+      break;
+    case "stubble":
+      art = `<defs><pattern id="sitcom-stubble-${id}" width="7" height="6" patternUnits="userSpaceOnUse">
+        <circle cx="1.5" cy="2" r="1" fill="${colour}"/><circle cx="5.5" cy="5" r=".75" fill="${colour}"/>
+      </pattern></defs><path fill="url(#sitcom-stubble-${id})" stroke="none" fill-rule="evenodd" d="${shortCheeks}${mouthOpening}"/>`;
+      break;
+    default:
+      art = `<path fill-rule="evenodd" d="${option === "short" ? shortCheeks : fullCheeks}${mouthOpening}"/>`;
+      break;
+  }
+  const fit = transform ? ` transform="${transform}"` : "";
+  return `<g${fit}><defs><clipPath id="sitcom-beard-${id}"><path d="${scalp}"/></clipPath></defs>
+    <g clip-path="url(#sitcom-beard-${id})">${sitcomOutline(`<g fill="${colour}">${art}</g>`, 2.4)}</g>
+    ${sitcomOutline(`<path d="${scalp}"/>`, 4.3)}</g>`;
+}

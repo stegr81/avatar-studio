@@ -186,7 +186,7 @@ function updateStyleOptions(available) {
   hint.hidden = !period;
   hint.textContent = period ? `Hairstyles for ${outfits[avatar.costume].label}.` : "";
   panels.querySelector("#group-graphic").hidden = period || !outfits[avatar.outfit].graphic;
-  for (const group of ["hair", "eyes", "mouth", "outfit"]) refreshThumbnails(group);
+  for (const group of ["hair", "facialHair", "eyes", "glasses", "mouth", "outfit"]) refreshThumbnails(group);
 }
 
 function partScope(key, selection) {
