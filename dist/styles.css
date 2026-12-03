@@ -428,7 +428,7 @@ button:not(:disabled) { cursor: pointer; }
 }
 
 @container (min-width: 29rem) {
-  #group-style .options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #group-style .options { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 @media (max-width: 23rem) {

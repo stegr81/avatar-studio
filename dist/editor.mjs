@@ -190,7 +190,7 @@ function updateStyleOptions(available) {
 }
 
 function partScope(key, selection) {
-  if (selection.style === "sitcom") return `${key}:sitcom`;
+  if (selection.style === "sitcom" || selection.style === "comic") return `${key}:${selection.style}`;
   if (key === "eyes" || key === "mouth") return key;
   if (selection.style === "anime") return `${key}:anime`;
   if (selection.style === "pixel") return `${key}:pixel`;
@@ -285,7 +285,7 @@ panels.addEventListener("change", ({ target }) => {
   updateColourName(groups.find(group => group.key === target.name));
   if (target.name === "sex") {
     updateSexOptions();
-    if (avatar.style === "sitcom") {
+    if (avatar.style === "sitcom" || avatar.style === "comic") {
       refreshThumbnails("hair");
       refreshThumbnails("eyes");
     }

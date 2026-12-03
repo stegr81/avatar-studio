@@ -4,6 +4,7 @@ import { periodHair, periodOutfits } from "./periods.mjs";
 import { animeFaces, animeHair, animeHairLabels, animeOutfitLabels, animeOutfits } from "./anime.mjs";
 import { ageRange } from "./age.mjs";
 import { sitcomEyes, sitcomFaces, sitcomHair, sitcomMouths, sitcomOutfits } from "./sitcom.mjs";
+import { comicEyes, comicFaces, comicHair, comicMouths, comicOutfits } from "./comic.mjs";
 
 // Option IDs describe traits so future style packs can redraw the same choices.
 export const sexes = {
@@ -217,7 +218,7 @@ const everydayOutfits = {
 everydayOutfits.graphicTee = { ...everydayOutfits.tee, label: "Graphic T-shirt", graphic: true };
 everydayOutfits.graphicHoodie = { label: "Graphic hoodie", graphic: true, art: `${hoodieBody}<path d="M176 325v15m48-15v15"/>` };
 const animeOnlyOutfits = Object.fromEntries(Object.entries(animeOutfitLabels).map(([id, label]) => [id, { label, animeOnly: true }]));
-const clothingOptions = { ...everydayOutfits, ...animeOnlyOutfits, ...sitcomOutfits };
+const clothingOptions = { ...everydayOutfits, ...animeOnlyOutfits, ...sitcomOutfits, ...comicOutfits };
 export const outfits = { ...clothingOptions, ...periodOutfits };
 
 export const stylePacks = {
@@ -226,9 +227,17 @@ export const stylePacks = {
   period: { label: "Period costumes" },
   anime: { label: "Anime" },
   sitcom: { label: "Animated Sitcom" },
+  comic: { label: "Comic Strip" },
 };
 
 export function availableParts(avatar) {
+  if (avatar.style === "comic") return {
+    face: Object.keys(comicFaces),
+    hair: comicHair,
+    outfit: Object.keys(comicOutfits),
+    eyes: Object.keys(comicEyes),
+    mouth: Object.keys(comicMouths),
+  };
   if (avatar.style === "sitcom") return {
     face: Object.keys(sitcomFaces),
     hair: Object.keys(sitcomHair),

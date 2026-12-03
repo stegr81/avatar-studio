@@ -14,6 +14,8 @@ New avatars start in **Pixel Art**, which uses a 64 × 64 grid for its preview a
 
 **Animated Sitcom** offers four face shapes, six hairstyles, exaggerated expressions and three outfits. Try a deadpan stare or a sideways glance with a polo, cardigan or bowling shirt. The pack uses the shared colour, hat, glasses and background choices.
 
+**Comic Strip** uses bold ink, halftone shadows and hand-drawn expressions. It includes a varsity jacket, a reporter coat and dungarees, plus fitted versions of the shared facial hair and glasses.
+
 **Share link** copies a URL that opens the same editable avatar and export shape. It stores catalogue choices in the URL fragment. The typed description is excluded.
 
 ## Run locally
@@ -38,6 +40,7 @@ Set your static host's publish directory to `dist`, or copy the contents of `dis
 - `dist/periods.mjs` contains the period looks and their matching hairstyles.
 - `dist/anime.mjs` contains the original artwork for the Anime pack.
 - `dist/sitcom.mjs` contains the face, hair, expression and clothing artwork for Animated Sitcom.
+- `dist/comic.mjs` contains the inked features, halftone shading and outfits for Comic Strip.
 - `dist/illustration.mjs` assembles one SVG for both preview and export and draws the option thumbnails.
 - `dist/editor.mjs` holds the selections in memory, handles the controls and exports the portrait.
 - `dist/description.mjs` matches common phrases to catalogue choices.

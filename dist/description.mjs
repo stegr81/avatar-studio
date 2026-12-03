@@ -28,6 +28,7 @@ addOptions("style", {
   pixel: ["pixel style", "pixelated", "8 bit", "16 bit", "8 16 bit"],
   everyday: ["everyday style"], period: ["period style"], anime: ["anime style", "anime inspired", "manga style"],
   sitcom: ["sitcom", "cartoon sitcom", "sitcom style", "family guy", "family guy style"],
+  comic: ["comic", "comic style", "comic book", "comic book style", "inked comic"],
 });
 addOptions("face", {}, label => [`${label} face`, `${label} shaped face`, `face shape ${label}`, `face ${label}`]);
 addOptions("hair", {
@@ -66,6 +67,7 @@ addOptions("outfit", {
   sailorUniform: ["sailor collar", "sailor outfit"], academyUniform: ["academy blazer", "school uniform"],
   adventureCloak: ["adventure cloak"], mageRobes: ["mage robe", "wizard robe", "wizard robes"],
   techwear: ["techwear", "cyberpunk jacket"], martialArtsGi: ["karate gi", "training gi"],
+  comicVarsity: ["letterman jacket"], comicReporter: ["reporter jacket"], comicOveralls: ["overalls"],
 }, label => [label, `${label} outfit`, `${label} costume`]);
 addOptions("costume", { mod: ["1960s", "60s", "sixties", "mod"], deco: ["art deco", "1920s"] }, label => [label, `${label} outfit`, `${label} costume`]);
 addOptions("graphic", { hola: ["hola graphic"], hello: ["hello graphic"], orbit: ["planet badge"] });
@@ -226,9 +228,12 @@ export function matchDescription(description, currentAvatar) {
   const anime = availableParts({ ...currentAvatar, style: "anime" });
   const everyday = availableParts({ ...currentAvatar, style: "everyday" });
   const sitcom = availableParts({ ...currentAvatar, style: "sitcom" });
+  const comic = availableParts({ ...currentAvatar, style: "comic" });
   if (!selected.style) {
     if (outfits[selected.outfit]?.animeOnly || (anime.hair.includes(selected.hair) && !everyday.hair.includes(selected.hair))) {
       selected.style = "anime";
+    } else if (comic.outfit.includes(selected.outfit)) {
+      selected.style = "comic";
     } else if (sitcom.outfit.includes(selected.outfit) || ["eyes", "mouth"].some(key => sitcom[key].includes(selected[key]) && !everyday[key].includes(selected[key]))) {
       selected.style = "sitcom";
     }
